@@ -4,7 +4,10 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/),
 버전 규칙은 [Semantic Versioning](https://semver.org/lang/ko/)을 따른다.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-15
+
+통합 프로젝트 템플릿 생성기 `wgen`의 첫 릴리스. 버전 번호는 새 저장소 기준으로 다시 시작하며,
+아래 `0.3.x` 이하는 `wtemp`(cli_template) 시절 이력이다.
 
 ### Added
 
@@ -26,6 +29,8 @@
 ### Changed
 
 - 프로젝트 및 템플릿의 Go 버전을 1.26.6으로 상향
+
+---
 
 ## [0.3.1] - 2026-09-13
 
