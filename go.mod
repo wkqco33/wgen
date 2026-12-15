@@ -1,6 +1,6 @@
 module github.com/wkqco33/wgen
 
-go 1.26.6
+go 1.26.12
 
 require github.com/wkqco33/wcli v0.2.3
 

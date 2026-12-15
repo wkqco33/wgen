@@ -38,6 +38,8 @@ go.work
 .env
 .env.*
 !.env.example
+# 템플릿에 포함되는 .env 파일은 커밋한다
+!templates/**/.env*.tmpl
 *.pem
 *.key
 *.p12
