@@ -1,0 +1,54 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wcli/logging"
+	"{{.ModuleName}}/cmd"
+)
+
+// version 릴리스 시 -ldflags "-X main.version=v1.2.3"로 주입한다.
+var version = "dev"
+
+// parseLogLevel 설정값(cfg.Log.Level)을 logging.LogLevel로 변환한다. 알 수 없는 값은 info로 취급한다.
+func parseLogLevel(level string) logging.LogLevel {
+	switch strings.ToLower(level) {
+	case "debug":
+		return logging.LevelDebug
+	case "warn", "warning":
+		return logging.LevelWarn
+	case "error":
+		return logging.LevelError
+	default:
+		return logging.LevelInfo
+	}
+}
+
+func main() {
+	root := &wcli.Command{
+		Use:     "{{.ProjectName}}",
+		Short:   "{{.ProjectName}} 서버",
+		Version: version,
+		PersistentPreRun: func(ctx *wcli.Context) error {
+			if err := cmd.InitConfig(); err != nil {
+				return err
+			}
+			logging.SetLogger(logging.NewDefaultLogger(os.Stderr, parseLogLevel(cmd.Cfg().Log.Level), true))
+			return nil
+		},
+	}
+
+	root.AddCommand(
+		cmd.ServeCmd(),
+		cmd.VersionCmd(version),
+		wcli.NewCompletionCommand(root),
+	)
+
+	if err := root.Execute(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}

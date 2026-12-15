@@ -1,0 +1,38 @@
+package cmd
+
+import (
+	"fmt"
+
+	"github.com/gin-gonic/gin"
+	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wcli/logging"
+	"{{.ModuleName}}/handler"
+{{- if .SQLite}}
+	"{{.ModuleName}}/database"
+{{- end}}
+)
+
+func ServeCmd() *wcli.Command {
+	return &wcli.Command{
+		Use:   "serve",
+		Short: "HTTP 서버를 시작합니다",
+		Run: func(ctx *wcli.Context) error {
+{{- if .SQLite}}
+			if err := database.Init(cfg.Database.Path); err != nil {
+				return fmt.Errorf("DB 초기화 실패: %w", err)
+			}
+{{- end}}
+			addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
+			logging.GetLogger().Log(logging.LevelInfo, "서버 시작: http://%s", addr)
+
+			r := gin.Default()
+			r.GET("/hello", handler.Hello)
+{{- if .SQLite}}
+			r.GET("/examples", handler.ListExamples)
+			r.POST("/examples", handler.CreateExample)
+			r.DELETE("/examples/:id", handler.DeleteExample)
+{{- end}}
+			return r.Run(addr)
+		},
+	}
+}

@@ -1,0 +1,49 @@
+# {{.ProjectName}}
+
+wcli + Fiber 기반 Go 웹서버 템플릿.
+
+## 빌드
+
+```bash
+# 개발 빌드
+go build -o {{.ProjectName}} .
+
+# 릴리스 빌드 (버전을 바이너리에 주입)
+go build -trimpath -ldflags "-X main.version=v1.0.0" -o {{.ProjectName}} .
+```
+
+`--version`은 주입한 `main.version` 값을 그대로 출력한다.
+
+## 실행 예시
+
+```bash
+./{{.ProjectName}} --help
+./{{.ProjectName}} serve
+{{.ProjectName | upper}}_SERVER_PORT=9090 ./{{.ProjectName}} serve
+./{{.ProjectName}} version
+./{{.ProjectName}} completion bash > {{.ProjectName}}.bash
+```
+
+## 설정
+
+`config.yaml`과 환경변수(`{{.ProjectName | upper}}_` 접두사)를 함께 사용한다.
+
+| 환경변수 | 기본값 | 설명 |
+|---------|-------|------|
+| `{{.ProjectName | upper}}_SERVER_HOST` | `0.0.0.0` | 서버 호스트 |
+| `{{.ProjectName | upper}}_SERVER_PORT` | `8080` | 서버 포트 |
+| `{{.ProjectName | upper}}_LOG_LEVEL` | `info` | 로그 레벨 |
+{{- if .SQLite}}
+| `{{.ProjectName | upper}}_DATABASE_PATH` | `{{.ProjectName}}.db` | SQLite DB 경로 |
+{{- end}}
+
+## API
+
+| 메서드 | 경로 | 설명 |
+|-------|------|------|
+| GET | `/hello` | Hello world |
+{{- if .SQLite}}
+| GET | `/examples` | Example 목록 조회 |
+| POST | `/examples` | Example 생성 |
+| DELETE | `/examples/:id` | Example 삭제 |
+{{- end}}

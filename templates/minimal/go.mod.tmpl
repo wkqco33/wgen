@@ -1,0 +1,9 @@
+module {{.ModuleName}}
+
+go 1.26.6
+
+require (
+	github.com/wkqco33/wcli v0.2.3{{if .SQLite}}
+	gorm.io/driver/sqlite v1.5.5
+	gorm.io/gorm v1.25.12{{end}}
+)

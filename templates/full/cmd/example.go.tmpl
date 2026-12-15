@@ -1,0 +1,56 @@
+package cmd
+
+import (
+	"fmt"
+
+	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wcli/rich"
+{{- if .SQLite}}
+	"{{.ModuleName}}/database"
+	"{{.ModuleName}}/database/models"
+{{- end}}
+)
+
+func ExampleCmd() *wcli.Command {
+	var name string
+	var verbose bool
+
+	cmd := &wcli.Command{
+		Use:   "example",
+		Short: "예시 커맨드",
+		Run: func(ctx *wcli.Context) error {
+			rich.Println("[green]실행 중:[/green] example 커맨드")
+			if name != "" {
+				fmt.Printf("이름: %s\n", name)
+			}
+			if verbose {
+				fmt.Printf("설정: %+v\n", cfg)
+			}
+{{- if .SQLite}}
+
+			// DB에 Example 레코드 추가 후 조회
+			item := models.Example{Name: name, Description: "example 커맨드로 생성"}
+			if name == "" {
+				item.Name = "default"
+			}
+			if err := database.DB.Create(&item).Error; err != nil {
+				return fmt.Errorf("예시 데이터 저장 실패: %w", err)
+			}
+
+			var items []models.Example
+			if err := database.DB.Find(&items).Error; err != nil {
+				return fmt.Errorf("예시 데이터 조회 실패: %w", err)
+			}
+			rich.Println("[cyan]DB 레코드 목록:[/cyan]")
+			for _, v := range items {
+				fmt.Printf("  [%d] %s — %s\n", v.ID, v.Name, v.Description)
+			}
+{{- end}}
+			return nil
+		},
+	}
+
+	cmd.Flags().StringVar(&name, "name", "n", "", "대상 이름")
+	cmd.Flags().BoolVar(&verbose, "verbose", "v", false, "상세 출력")
+	return cmd
+}
