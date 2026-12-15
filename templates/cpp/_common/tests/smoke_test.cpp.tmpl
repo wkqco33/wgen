@@ -1,0 +1,14 @@
+#include <gtest/gtest.h>
+{{if .Wcppcli}}#include <wcppcli/wcli.hpp>
+
+TEST(Smoke, WcppcliRootCommand) {
+    wcppcli::Command root;
+    root.name = "{{.PackageName}}";
+    root.description = "{{.Description}}";
+    EXPECT_EQ(root.name, "{{.PackageName}}");
+}
+{{else}}
+TEST(Smoke, ProjectName) {
+    EXPECT_STREQ("{{.ProjectName}}", "{{.ProjectName}}");
+}
+{{end}}

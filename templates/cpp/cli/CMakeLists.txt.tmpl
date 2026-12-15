@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.20)
+
+project({{.ProjectName}} LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD {{.CPPStandard}})
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+{{if .Wcppcli}}include(FetchContent)
+FetchContent_Declare(
+  wcppcli
+  GIT_REPOSITORY https://github.com/wkqco33/wcppcli.git
+  GIT_TAG        v0.2.0
+)
+set(WCPPCLI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WCPPCLI_BUILD_TOOL OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(wcppcli)
+
+{{end}}{{if .LLM}}include(FetchContent)
+FetchContent_Declare(
+  llm_client
+  GIT_REPOSITORY https://gitlab.com/wkqco33/LLM_client.git
+  GIT_TAG        main
+)
+FetchContent_MakeAvailable(llm_client)
+
+{{end}}add_executable({{.PackageName}} src/main.cpp)
+target_include_directories({{.PackageName}} PRIVATE src)
+{{if .Wcppcli}}target_link_libraries({{.PackageName}} PRIVATE wcppcli)
+{{end}}{{if .LLM}}target_link_libraries({{.PackageName}} PRIVATE llm_client)
+{{end}}target_compile_features({{.PackageName}} PRIVATE cxx_std_{{.CPPStandard}})
+
+include(CTest)
+if (BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
+if (MSVC)
+  target_compile_options({{.PackageName}} PRIVATE /W4 /permissive-)
+else()
+  target_compile_options({{.PackageName}} PRIVATE -Wall -Wextra -Wpedantic)
+endif()

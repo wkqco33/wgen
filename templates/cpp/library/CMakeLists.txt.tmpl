@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.20)
+
+project({{.ProjectName}} LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD {{.CPPStandard}})
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(BUILD_SHARED_LIBS "Build shared library" OFF)
+
+add_library({{.PackageName}}
+  src/library.cpp
+)
+target_include_directories({{.PackageName}} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+target_compile_features({{.PackageName}} PUBLIC cxx_std_{{.CPPStandard}})
+{{if .Wcppcli}}
+include(FetchContent)
+FetchContent_Declare(
+  wcppcli
+  GIT_REPOSITORY https://github.com/wkqco33/wcppcli.git
+  GIT_TAG        v0.2.0
+)
+set(WCPPCLI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WCPPCLI_BUILD_TOOL OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(wcppcli)
+{{end}}
+include(CTest)
+if (BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
+if (MSVC)
+  target_compile_options({{.PackageName}} PRIVATE /W4 /permissive-)
+else()
+  target_compile_options({{.PackageName}} PRIVATE -Wall -Wextra -Wpedantic)
+endif()

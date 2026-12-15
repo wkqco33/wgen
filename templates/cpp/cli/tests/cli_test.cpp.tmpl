@@ -1,0 +1,16 @@
+#include <gtest/gtest.h>
+{{if .Wcppcli}}#include <wcppcli/wcli.hpp>
+
+#include "cmd/registry.hpp"
+
+TEST(GreetCommand, RegistersSubcommand) {
+    wcppcli::Command root;
+    root.name = "{{.PackageName}}";
+    auto holders = {{.PackageName}}::cmd::register_commands(root);
+    EXPECT_FALSE(holders.empty());
+}
+{{else}}
+TEST(Cli, ProjectName) {
+    EXPECT_EQ(std::string("{{.ProjectName}}"), "{{.ProjectName}}");
+}
+{{end}}

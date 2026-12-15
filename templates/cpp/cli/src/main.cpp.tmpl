@@ -1,0 +1,25 @@
+{{if .Wcppcli}}#include <wcppcli/wcli.hpp>
+
+#include "cmd/registry.hpp"
+{{if .LLM}}#include "cmd/chat.hpp"
+{{end}}
+int main(int argc, char** argv) {
+    wcppcli::Command root;
+    root.name = "{{.PackageName}}";
+    root.description = "{{.Description}}";
+{{if .LLM}}    wcppcli::WLog::info("[LLM_client] 'chat' 서브커맨드로 Ollama 채팅을 시작할 수 있습니다.");
+{{end}}
+    // 커맨드 상태 홀더는 execute() 동안 살아있어야 하므로 지역 변수로 들고 있는다.
+    auto holders = {{.PackageName}}::cmd::register_commands(root);
+
+    return root.execute(argc, argv);
+}
+{{else}}#include <iostream>
+
+int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+    std::cout << "{{.ProjectName}} v0.1.0\n";
+    return 0;
+}
+{{end}}

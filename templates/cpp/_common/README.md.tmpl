@@ -1,0 +1,26 @@
+# {{.ProjectName}}
+
+{{.Description}}
+
+## 요구 사항
+
+- CMake 3.20+
+- C++{{.CPPStandard}} 컴파일러
+- Ninja (권장)
+{{if .CI}}- GitHub Actions CI 워크플로 포함{{end}}
+{{if eq .PkgManager "vcpkg"}}- 의존성: vcpkg (`VCPKG_ROOT` 환경변수 필요){{else if eq .PkgManager "conan"}}- 의존성: conan (`conan install` 선행){{end}}
+
+## 빌드
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug --output-on-failure
+```
+
+## 구성
+
+- `CMakePresets.json` — debug/release 프리셋
+- `.clang-format`, `.clang-tidy`, `.clangd` — 코드 품질 도구 설정
+{{if .Wcppcli}}- `wcppcli` — 사내 C++ CLI 라이브러리 (CMake FetchContent){{end}}{{if .LLM}}- `llm_client` — 사내 LLM 클라이언트 (CMake FetchContent){{end}}
+- `tests/` — GoogleTest 기반 유닛 테스트

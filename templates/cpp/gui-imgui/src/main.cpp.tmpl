@@ -1,0 +1,12 @@
+#include <iostream>
+#include <imgui.h>
+
+int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::DestroyContext();
+    std::cout << "{{.ProjectName}} (Dear ImGui) 시작\n";
+    return 0;
+}

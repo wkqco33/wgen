@@ -1,0 +1,9 @@
+{{if eq .PkgManager "vcpkg"}}{
+  "name": "{{.PackageName}}",
+  "version-string": "0.1.0",
+  "description": "{{.Description}}",
+  "dependencies": [
+    "gtest"
+  ]
+}
+{{end}}

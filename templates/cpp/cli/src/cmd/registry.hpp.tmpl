@@ -1,0 +1,25 @@
+{{if .Wcppcli}}#pragma once
+
+#include <memory>
+#include <vector>
+#include <wcppcli/wcli.hpp>
+
+#include "command.hpp"
+#include "greet.hpp"
+{{if .LLM}}#include "chat.hpp"
+{{end}}
+namespace {{.PackageName}}::cmd {
+
+// 모든 서브커맨드 인스턴스를 만들어 루트에 등록하고 상태 홀더를 반환한다.
+inline auto register_commands(wcppcli::Command &root) -> std::vector<std::unique_ptr<CommandBase>> {
+    std::vector<std::unique_ptr<CommandBase>> holders;
+    holders.emplace_back(std::make_unique<GreetCommand>());
+{{if .LLM}}    holders.emplace_back(std::make_unique<ChatCommand>());
+{{end}}    for (auto &cmd : holders) {
+        cmd->register_to(root);
+    }
+    return holders;
+}
+
+} // namespace {{.PackageName}}::cmd
+{{end}}

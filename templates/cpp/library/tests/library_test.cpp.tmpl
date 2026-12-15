@@ -1,0 +1,15 @@
+#include <gtest/gtest.h>
+
+#include "{{.PackageName}}/{{.PackageName}}.hpp"
+{{if .Wcppcli}}#include <wcppcli/wcli.hpp>
+{{end}}
+TEST(Library, Answer) {
+    EXPECT_EQ({{.PackageName}}::answer(), 42);
+}
+{{if .Wcppcli}}
+TEST(Library, WcppcliRootCommand) {
+    wcppcli::Command root;
+    root.name = "{{.PackageName}}";
+    EXPECT_EQ(root.name, "{{.PackageName}}");
+}
+{{end}}

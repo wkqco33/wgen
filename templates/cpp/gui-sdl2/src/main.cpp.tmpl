@@ -1,0 +1,14 @@
+#include <iostream>
+#include <SDL2/SDL.h>
+
+int main(int argc, char** argv) {
+    (void)argc;
+    (void)argv;
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::cerr << "SDL_Init failed: " << SDL_GetError() << "\n";
+        return 1;
+    }
+    std::cout << "{{.ProjectName}} (SDL2 GUI) 시작\n";
+    SDL_Quit();
+    return 0;
+}
