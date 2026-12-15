@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+import uvicorn
+from fastapi import FastAPI
+
+{{if .SQLite}}from .database import initialize_database
+{{end}}from .logging import get_logger, setup_logging
+from .settings import load_app_config
+
+CONFIG = load_app_config()
+setup_logging(CONFIG)
+LOGGER = get_logger(__name__)
+{{if .SQLite}}SQLITE_PATH = initialize_database(CONFIG.sqlite_path) if CONFIG.sqlite_enabled else None
+if SQLITE_PATH is not None:
+    LOGGER.info("sqlite initialized", extra={"path": str(SQLITE_PATH)})
+{{else}}SQLITE_PATH = None
+{{end}}
+app = FastAPI(title=CONFIG.app_name, debug=CONFIG.debug)
+
+
+@app.get("/health")
+def health() -> dict[str, object]:
+    LOGGER.info("health endpoint called")
+    return {
+        "status": "ok",
+        "service": CONFIG.app_name,
+        "grpc_enabled": CONFIG.grpc_enabled,
+{{if .SQLite}}        "sqlite_enabled": CONFIG.sqlite_enabled,
+        "sqlite_path": str(SQLITE_PATH) if SQLITE_PATH is not None else None,
+{{end}}    }
+
+
+def main() -> None:
+    LOGGER.info("starting fastapi server", extra={"host": CONFIG.host, "port": CONFIG.port})
+    uvicorn.run(app, host=CONFIG.host, port=CONFIG.port)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

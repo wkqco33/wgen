@@ -1,0 +1,30 @@
+# {{.ProjectName}}
+
+{{.Description}}
+
+## 시작하기
+1. `uv sync`
+2. `{{if eq .Template "cli"}}uv run {{.ProjectName}} hello Copilot{{else}}uv run {{.ProjectName}}{{end}}`
+
+(`.env` 파일은 기본값으로 이미 생성되어 있습니다. 필요하면 직접 수정하세요.)
+
+## 구성
+- 공통 의존성: `wpyconf`, `wpylog` (import: `wconfig`, `wlogger`)
+{{if eq .Template "cli"}}- `wpycli` 기반 커맨드 구조와 `wpyconf`/`wpylog` 런타임 연동이 포함되어 있습니다.
+{{else if eq .Template "gui"}}- `PySide6` 기반 메인 윈도우 예제가 포함되어 있습니다.
+{{else if eq .Template "server"}}- `FastAPI` 기반 `/health` 엔드포인트와 `uvicorn` 실행 진입점이 포함되어 있습니다.
+{{end}}- 패키지 인덱스: 공식 PyPI
+- 패키지 경로: `src/{{.PackageName}}`
+{{if .SQLite}}
+## SQLite
+- 표준 라이브러리 `sqlite3` 기반 초기화 헬퍼가 포함됩니다.
+- 기본 DB 경로: `data/{{.PackageName}}.db`
+{{end}}{{if .GRPC}}
+## gRPC
+- `proto/{{.PackageName}}.proto` 가 생성됩니다.
+- 스텁 생성: `uv sync --group dev && uv run python tools/generate_grpc.py`
+{{end}}
+## 개발
+- 개발 의존성 설치: `uv sync --group dev`
+- 린트: `uv run ruff check .`
+- 테스트: `uv run pytest`

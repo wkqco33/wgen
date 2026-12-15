@@ -1,0 +1,28 @@
+{{if eq .Template "cli"}}[app]
+name = "{{.ProjectName}}"
+default_target = "world"
+grpc_enabled = {{if .GRPC}}true{{else}}false{{end}}
+
+[logging]
+level = "INFO"
+{{else if eq .Template "gui"}}[app]
+name = "{{.ProjectName}}"
+window_title = "{{.ProjectName}}"
+grpc_enabled = {{if .GRPC}}true{{else}}false{{end}}
+
+[logging]
+level = "INFO"
+{{else if eq .Template "server"}}[app]
+name = "{{.ProjectName}}"
+debug = false
+host = "127.0.0.1"
+port = 8000
+grpc_enabled = {{if .GRPC}}true{{else}}false{{end}}
+
+[logging]
+level = "INFO"
+{{end}}{{if .SQLite}}
+[sqlite]
+enabled = true
+path = "data/{{.PackageName}}.db"
+{{end}}

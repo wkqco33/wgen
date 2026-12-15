@@ -1,0 +1,17 @@
+{{if ne .Template "cli"}}from __future__ import annotations
+
+import wlogger
+
+from .settings import AppConfig
+
+
+def setup_logging(config: AppConfig) -> None:
+    wlogger.setup(
+        level=config.log_level,
+        log_file=config.log_file,
+    )
+
+
+def get_logger(name: str):
+    return wlogger.get_logger(name or "{{.PackageName}}")
+{{end}}

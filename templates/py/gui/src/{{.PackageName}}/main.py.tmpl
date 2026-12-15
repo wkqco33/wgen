@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+import sys
+
+from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QVBoxLayout, QWidget
+
+{{if .SQLite}}from .database import initialize_database
+{{end}}from .logging import get_logger, setup_logging
+from .settings import AppConfig, load_app_config
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, config: AppConfig, database_path: str | None = None) -> None:
+        super().__init__()
+        self.setWindowTitle(config.window_title)
+
+        body = QWidget(self)
+        layout = QVBoxLayout(body)
+        lines = [
+            f"project={config.app_name}",
+            "PySide6 template is ready.",
+        ]
+        if database_path is not None:
+            lines.append(f"sqlite={database_path}")
+{{if .GRPC}}        lines.append("gRPC scaffolding is enabled for this project.")
+{{end}}        label = QLabel("\n".join(lines), parent=body)
+        layout.addWidget(label)
+        self.setCentralWidget(body)
+
+
+def main() -> int:
+    config = load_app_config()
+    setup_logging(config)
+    logger = get_logger(__name__)
+    logger.info("starting gui application")
+{{if .SQLite}}    database_path = initialize_database(config.sqlite_path) if config.sqlite_enabled else None
+    if database_path is not None:
+        logger.info("sqlite initialized", extra={"path": str(database_path)})
+{{else}}    database_path = None
+{{end}}
+    app = QApplication(sys.argv)
+    window = MainWindow(config, str(database_path) if database_path is not None else None)
+    window.resize(720, 240)
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
