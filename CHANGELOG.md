@@ -8,6 +8,16 @@
 
 ### Added
 
+- Go·Python·C++·Rust 통합 템플릿 카탈로그: 템플릿 ID를 `<lang>/<template>`로 정규화하고
+  `--lang`(new/list)으로 언어를 선택한다
+- `templates/<lang>/_common/` 공용 파일 병합, 빈 렌더 결과를 건너뛰는 조건부 파일 규칙,
+  파일·디렉토리 이름의 템플릿 변수(`src/{{.PackageName}}/`) 지원
+- Python 템플릿(`py/cli`, `py/gui`, `py/server`, `--grpc`, `--sqlite`) 이식 (wpygen)
+- C++ 템플릿(`cpp/cli`, `gui-qt`, `gui-sdl2`, `gui-imgui`, `gui-package`, `gui-minimal`,
+  `cpp/library`) 이식 (cpp_generator)
+- Rust 템플릿(`rs/cli`, `rs/library`, wrcli 0.5 기반) 신규 추가
+- `new` 플래그: `--lang`, `--grpc`, `--package`, `--description`, `--author`,
+  `--cpp-standard`, `--pkg-manager`, `--license`, `--ci`, `--llm`, `--wcppcli`
 - 자연어 요청으로 기존 Go 템플릿을 선택·생성하는 `wgen ai` 명령
 - Ollama 기본 provider 및 OpenAI, OpenAI-compatible, Azure provider 지원
 - 플랫폼별 YAML 설정 파일과 `config init|path|show|set|unset|validate` 명령

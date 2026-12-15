@@ -7,13 +7,17 @@
 
 ## 1. 프로젝트 개요
 
-- **wgen**: `wcli` 기반 Go CLI 프로젝트 템플릿 생성기.
+- **wgen**: Go·Python·C++·Rust 프로젝트 템플릿을 생성하는 통합 CLI.
+  - Go(`wcli`), Python(`wpycli`/`wpyconf`/`wpylog`), C++(`wcppcli`), Rust(`wrcli`) 템플릿 제공.
 - **언어/도구**: Go 1.26+, [Task](https://taskfile.dev) 빌드 도구.
 - **핵심 패키지**:
   - `internal/cli/` — CLI 커맨드 정의 (`new`, `list`)와 실행 환경(`Env`).
 - `cmd/wgen/` — 메인 패키지(`run`/종료 코드 매핑).
   - `generator/` — 템플릿 렌더링, 이름 검증, 원자적 생성 로직.
-  - `templates/` — `embed.FS`로 내장된 템플릿 파일들.
+  - `templates/` — `embed.FS`로 내장된 템플릿 파일들. 레이아웃과 규칙은
+    [`docs/TEMPLATE_CONTRACT.md`](docs/TEMPLATE_CONTRACT.md)를 따른다.
+    (`templates/<lang>/_common/` + `templates/<lang>/<template>/`)
+  - `ai/` — 자연어 요청을 생성 계획으로 바꾸는 `wgen ai` 플래너 (Go 템플릿 대상)
 - **외부 의존성**: `github.com/wkqco33/wcli` (CLI 라이브러리).
 
 ---
