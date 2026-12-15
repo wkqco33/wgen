@@ -618,7 +618,13 @@ func planFiles(lang, tmplName string, data TemplateData) ([]plannedFile, error) 
 				relPath = ".gitignore"
 			}
 
-			rel := strings.TrimSuffix(relPath, ".tmpl")
+			// 파일 이름에 템플릿 변수를 쓸 수 있다 (예: src/{{.PackageName}}/__init__.py)
+			renderedRel, err := renderPathTemplate(relPath, data)
+			if err != nil {
+				return err
+			}
+
+			rel := strings.TrimSuffix(renderedRel, ".tmpl")
 			seen[rel] = plannedFile{src: path, rel: rel}
 			return nil
 		})
@@ -633,6 +639,22 @@ func planFiles(lang, tmplName string, data TemplateData) ([]plannedFile, error) 
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].rel < files[j].rel })
 	return files, nil
+}
+
+// renderPathTemplate 대상 경로에 포함된 템플릿 변수({{.PackageName}} 등)를 해석한다.
+func renderPathTemplate(path string, data TemplateData) (string, error) {
+	if !strings.Contains(path, "{{") {
+		return path, nil
+	}
+	tmpl, err := template.New("path").Funcs(funcMap).Parse(path)
+	if err != nil {
+		return "", fmt.Errorf("경로 템플릿 파싱 실패 (%s): %w", path, err)
+	}
+	var buf strings.Builder
+	if err := tmpl.Execute(&buf, data); err != nil {
+		return "", fmt.Errorf("경로 템플릿 실행 실패 (%s): %w", path, err)
+	}
+	return buf.String(), nil
 }
 
 func renderTemplates(destRoot, lang, tmplName string, data TemplateData) error {
