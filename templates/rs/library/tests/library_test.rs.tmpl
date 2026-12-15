@@ -1,0 +1,6 @@
+use {{.PackageName}}::greet;
+
+#[test]
+fn greet_returns_formatted_greeting() {
+    assert_eq!(greet("Rust"), "Hello, Rust!");
+}

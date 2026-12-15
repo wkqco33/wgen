@@ -1,0 +1,44 @@
+use std::process::Command;
+
+fn binary() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_{{.PackageName}}"))
+}
+
+#[test]
+fn version_flag_prints_package_version() {
+    let output = binary().arg("--version").output().expect("run --version");
+    assert!(output.status.success(), "status: {:?}", output.status);
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains(env!("CARGO_PKG_VERSION")),
+        "unexpected stdout: {stdout}"
+    );
+}
+
+#[test]
+fn greet_subcommand_prints_greeting() {
+    let output = binary()
+        .args(["greet", "World"])
+        .output()
+        .expect("run greet");
+    assert!(output.status.success(), "status: {:?}", output.status);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "Hello, World!\n");
+}
+
+#[test]
+fn greet_upper_flag_uppercases_greeting() {
+    let output = binary()
+        .args(["greet", "World", "--upper"])
+        .output()
+        .expect("run greet --upper");
+    assert!(output.status.success(), "status: {:?}", output.status);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "HELLO, WORLD!\n");
+}
+
+#[test]
+fn unknown_subcommand_fails() {
+    let output = binary().arg("nope").output().expect("run nope");
+    assert!(!output.status.success(), "expected failure");
+    assert_eq!(output.status.code(), Some(2));
+}

@@ -1,0 +1,27 @@
+//! {{.Description}}
+
+/// Return a greeting for `name`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!({{.PackageName}}::greet("World"), "Hello, World!");
+/// ```
+pub fn greet(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greet_includes_name() {
+        assert_eq!(greet("World"), "Hello, World!");
+    }
+
+    #[test]
+    fn greet_handles_empty_name() {
+        assert_eq!(greet(""), "Hello, !");
+    }
+}

@@ -1,0 +1,34 @@
+use wrcli::args::minimum_n_args;
+use wrcli::{Command, Flag, FlagValue};
+
+fn main() {
+    if let Err(err) = build_cli().execute() {
+        eprintln!("error: {err}");
+        std::process::exit(err.exit_code());
+    }
+}
+
+fn build_cli() -> Command {
+    Command::new("{{.PackageName}}")
+        .version(env!("CARGO_PKG_VERSION"))
+        .short("{{.Description}}")
+        .example("{{.PackageName}} greet World")
+        .example("{{.PackageName}} greet World --upper")
+        .subcommand(
+            Command::new("greet")
+                .short("Print a greeting")
+                .usage_args("<name>")
+                .args(minimum_n_args(1))
+                .flag(Flag::new("upper", FlagValue::Bool(false), "Print in uppercase").short('u'))
+                .on_run(|ctx| {
+                    let name = &ctx.args[0];
+                    let greeting = format!("Hello, {name}!");
+                    let greeting = if ctx.flags.get_bool("upper").unwrap_or(false) {
+                        greeting.to_uppercase()
+                    } else {
+                        greeting
+                    };
+                    println!("{greeting}");
+                }),
+        )
+}

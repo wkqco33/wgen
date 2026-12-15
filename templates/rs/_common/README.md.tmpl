@@ -1,0 +1,36 @@
+# {{.ProjectName}}
+
+{{.Description}}
+
+## 요구 사항
+- Rust (edition 2024)
+
+## 시작하기
+{{if eq .Template "cli"}}```bash
+cargo run -- greet World
+cargo run -- --version
+```
+
+`wrcli` 기반 CLI 프로젝트입니다. `greet` 서브커맨드 예시가 포함되어 있습니다.
+{{else}}```rust
+use {{.PackageName}}::greet;
+
+fn main() {
+    println!("{}", greet("World"));
+}
+```
+
+`{{.PackageName}}` 라이브러리 프로젝트입니다.
+{{end}}
+## 개발
+- 빌드: `cargo build`
+- 테스트: `cargo test`
+- 린트: `cargo clippy --all-targets -- -D warnings`
+- 포맷: `cargo fmt`
+{{if .CI}}
+## CI
+`.github/workflows/ci.yml` 에서 포맷 검사, Clippy, 테스트를 실행합니다.
+{{end}}{{if .License}}
+## 라이선스
+{{if eq .License "mit"}}MIT{{else if eq .License "apache-2.0"}}Apache-2.0{{else}}{{.License}}{{end}} 라이선스입니다. `LICENSE` 파일을 참고하세요.
+{{end}}

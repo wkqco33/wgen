@@ -1,0 +1,10 @@
+[package]
+name = "{{.PackageName}}"
+version = "0.1.0"
+edition = "2024"
+description = "{{.Description}}"
+{{if .Author}}authors = ["{{.Author}}"]
+{{end}}{{if .License}}license = "{{if eq .License "mit"}}MIT{{else if eq .License "apache-2.0"}}Apache-2.0{{else}}{{.License}}{{end}}"
+{{end}}readme = "README.md"
+
+[dependencies]

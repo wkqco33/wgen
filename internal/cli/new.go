@@ -199,8 +199,12 @@ func postGenerateHints(resolved generator.Resolved) []string {
 	case generator.LangCPP:
 		hints = append(hints, "  cmake --preset debug", "  cmake --build --preset debug", "  ctest --preset debug --output-on-failure")
 	case generator.LangRust:
-		hints = append(hints, "  cargo run", "  cargo test")
-		hints = append(hints, "[dim]wrcli 크레이트가 의존성으로 추가되었습니다.[/dim]")
+		if resolved.Template == "cli" {
+			hints = append(hints, "  cargo run -- greet --name world", "  cargo test")
+			hints = append(hints, "[dim]wrcli 크레이트가 의존성으로 추가되었습니다.[/dim]")
+		} else {
+			hints = append(hints, "  cargo test")
+		}
 	}
 	return hints
 }
