@@ -2,17 +2,21 @@ package cli
 
 import (
 	"fmt"
+	"strings"
 
-	"github.com/wkqco33/wgen/generator"
 	"github.com/wkqco33/wcli"
 	"github.com/wkqco33/wcli/rich"
+	"github.com/wkqco33/wgen/generator"
 )
 
 // TemplateInfo list 출력용 템플릿 정보
 type TemplateInfo struct {
+	ID     string `json:"id"`
+	Lang   string `json:"lang"`
 	Name   string `json:"name"`
 	Desc   string `json:"desc"`
 	SQLite bool   `json:"sqlite"`
+	GRPC   bool   `json:"grpc"`
 }
 
 type templateList struct {
@@ -26,6 +30,7 @@ const listLong = `사용 가능한 템플릿과 설명을 출력합니다.
 
 예시:
   wgen list
+  wgen list --lang py
   wgen list --format plain | cut -f1
   wgen list --format json
 
@@ -34,6 +39,7 @@ const listLong = `사용 가능한 템플릿과 설명을 출력합니다.
 // ListCmd list 서브커맨드를 만든다. 템플릿 목록은 stdout으로 출력한다.
 func ListCmd(env *Env) *wcli.Command {
 	var format string
+	var lang string
 
 	cmd := &wcli.Command{
 		Use:   "list",
@@ -45,12 +51,26 @@ func ListCmd(env *Env) *wcli.Command {
 				return err
 			}
 
-			infos := make([]TemplateInfo, 0, len(generator.Templates()))
-			for _, t := range generator.Templates() {
+			metas := generator.Templates()
+			if lang != "" {
+				metas = generator.TemplatesForLang(lang)
+				if len(metas) == 0 {
+					return generator.NewUsageError(
+						"알 수 없는 언어: %s (사용 가능: %s)",
+						lang, strings.Join(generator.Languages(), ", "),
+					)
+				}
+			}
+
+			infos := make([]TemplateInfo, 0, len(metas))
+			for _, t := range metas {
 				infos = append(infos, TemplateInfo{
+					ID:     t.ID(),
+					Lang:   t.Lang,
 					Name:   t.Name,
 					Desc:   t.Desc,
-					SQLite: generator.SQLiteSupported(t.Name),
+					SQLite: generator.SQLiteSupported(t.ID()),
+					GRPC:   generator.GRPCSupported(t.ID()),
 				})
 			}
 
@@ -59,12 +79,12 @@ func ListCmd(env *Env) *wcli.Command {
 				return writeJSON(env.Stdout, templateList{Templates: infos})
 			case FormatPlain:
 				for _, t := range infos {
-					fmt.Fprintf(env.Stdout, "%s\t%s\n", t.Name, t.Desc)
+					fmt.Fprintf(env.Stdout, "%s\t%s\n", t.ID, t.Desc)
 				}
 			default:
-				table := rich.NewTable("이름", "설명")
+				table := rich.NewTable("템플릿", "설명")
 				for _, t := range infos {
-					table.AddRow(t.Name, t.Desc)
+					table.AddRow(t.ID, t.Desc)
 				}
 				table.Render(env.Stdout)
 			}
@@ -73,5 +93,6 @@ func ListCmd(env *Env) *wcli.Command {
 	}
 
 	cmd.Flags().StringVar(&format, "format", "", "", formatUsage())
+	cmd.Flags().StringVar(&lang, "lang", "", "", fmt.Sprintf("언어로 필터링 (%s)", strings.Join(generator.Languages(), ", ")))
 	return cmd
 }

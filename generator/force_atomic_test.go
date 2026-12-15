@@ -23,7 +23,7 @@ func TestGenerate_ForceRenderFailureKeepsExistingDirectory(t *testing.T) {
 	}
 
 	origRender := renderTemplatesFunc
-	renderTemplatesFunc = func(destRoot, tmplName string, data TemplateData) error {
+	renderTemplatesFunc = func(destRoot, lang, tmplName string, data TemplateData) error {
 		if err := os.MkdirAll(destRoot, 0o755); err != nil {
 			return err
 		}

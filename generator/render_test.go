@@ -18,7 +18,7 @@ func TestRenderTemplates_FailsWhenDestRootIsAFile(t *testing.T) {
 	}
 
 	data := TemplateData{ProjectName: "app", ModuleName: "app"}
-	err := renderTemplates(filePath, "minimal", data)
+	err := renderTemplates(filePath, LangGo, "minimal", data)
 	if err == nil {
 		t.Fatal("expected error when destination root is a file")
 	}
@@ -36,7 +36,7 @@ func TestRenderFile_FailsWhenDestinationIsADirectory(t *testing.T) {
 	}
 
 	data := TemplateData{ProjectName: "app", ModuleName: "app"}
-	if err := renderFile("minimal/main.go.tmpl", dir, data); err == nil {
+	if err := renderFile("go/minimal/main.go.tmpl", dir, data); err == nil {
 		t.Fatal("expected error when destination is a directory")
 	}
 }
@@ -46,7 +46,7 @@ func TestRenderFile_FailsWhenDestinationIsADirectory(t *testing.T) {
 func TestRenderFileTo_MissingNonTemplateSource(t *testing.T) {
 	var buf bytes.Buffer
 
-	err := renderFileTo(&buf, "minimal/README.md", TemplateData{ProjectName: "app"})
+	err := renderFileTo(&buf, "go/minimal/README.md", TemplateData{ProjectName: "app"})
 	if err == nil {
 		t.Fatal("expected error for missing non-template source")
 	}
@@ -57,7 +57,7 @@ func TestRenderFileTo_MissingNonTemplateSource(t *testing.T) {
 
 // TestCachedTemplate_MissingSource 임베드 FS에 없는 템플릿은 오류로 드러난다.
 func TestCachedTemplate_MissingSource(t *testing.T) {
-	if _, err := cachedTemplate("minimal/does-not-exist.tmpl"); err == nil {
+	if _, err := cachedTemplate("go/minimal/does-not-exist.tmpl"); err == nil {
 		t.Fatal("expected error for missing template source")
 	}
 }

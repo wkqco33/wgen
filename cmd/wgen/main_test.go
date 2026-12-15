@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/wkqco33/wcli/rich"
 	"github.com/wkqco33/wgen/generator"
 	"github.com/wkqco33/wgen/internal/cli"
-	"github.com/wkqco33/wcli/rich"
 )
 
 // TestPickVersion_VersionResolution 주입 버전 → 모듈 버전 → 기본값 순으로 선택한다.

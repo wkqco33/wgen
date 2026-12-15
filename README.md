@@ -1,6 +1,14 @@
 # wgen
 
-wcli 기반 Go CLI 프로젝트 템플릿 생성기. 여러 Go CLI, 웹 서버, GUI, 라이브러리 프로젝트를 일관된 구조로 생성합니다.
+Go·Python·C++·Rust 프로젝트 템플릿을 하나의 CLI로 생성하는 통합 생성기입니다.
+언어별 사내 라이브러리(`wcli`, `wpycli`/`wpyconf`/`wpylog`, `wcppcli`, `wrcli`)를 기본 의존성으로 넣은 스캐폴드를 만듭니다.
+
+| 언어 | CLI 라이브러리 | 템플릿 |
+| --- | --- | --- |
+| `go` | [`wcli`](https://github.com/wkqco33/wcli) | `minimal` `full` `gin` `fiber` `echo` `fyne` `library` |
+| `py` | [`wpycli`](https://pypi.org/project/wpycli/) + `wpyconf` + `wpylog` | `cli` `gui` `server` (+ `--grpc`, `--sqlite`) |
+| `cpp` | [`wcppcli`](https://github.com/wkqco33/wcppcli) | `cli` `gui-qt` `gui-sdl2` `gui-imgui` `gui-package` `gui-minimal` `library` |
+| `rs` | [`wrcli`](https://crates.io/crates/wrcli) | `cli` `library` |
 
 - 패키지 메타데이터: [`ppm.json`](ppm.json)
 - 기여 방법: [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -64,9 +72,15 @@ wgen list
 # 프로젝트 생성 (기본 템플릿: full)
 wgen new <project-name>
 
-# 템플릿 지정
-wgen new <project-name> -t minimal
-wgen new <project-name> --template gin
+# 템플릿 지정 ("<lang>/<template>" 또는 --lang + -t)
+wgen new <project-name> -t go/minimal
+wgen new <project-name> --lang go --template gin
+wgen new <project-name> --lang py -t server --grpc --sqlite
+wgen new <project-name> --lang cpp -t gui-qt --license mit --ci
+wgen new <project-name> --lang rs -t cli
+
+# 언어별 템플릿 목록
+wgen list --lang py
 
 # Go 모듈 경로 지정 (기본값: 프로젝트 이름)
 wgen new <project-name> --module github.com/user/<project-name>
@@ -100,8 +114,19 @@ wgen new <project-name> -t library --profile
 
 | 플래그 | 단축 | 대상 | 설명 |
 | --- | --- | --- | --- |
-| `--template` | `-t` | `new` | 사용할 템플릿 (기본값: `full`) |
-| `--sqlite` | | `new` | SQLite + GORM 추가 |
+| `--lang` | | `new`, `list` | 대상 언어 `go` · `py` · `cpp` · `rs` (기본값: `go`) |
+| `--template` | `-t` | `new` | 템플릿 이름 또는 `<lang>/<template>` (기본값: 언어별 기본값) |
+| `--sqlite` | | `new` | SQLite 지원 추가 (go, py) |
+| `--grpc` | | `new` | gRPC 지원 추가 (py) |
+| `--package` | | `new` | Python 패키지 이름 (기본값: 프로젝트 이름에서 파생) |
+| `--description` | | `new` | 프로젝트 설명 |
+| `--author` | | `new` | 저작자 (기본값: `git config user.name`) |
+| `--cpp-standard` | | `new` | C++ 표준 `17` · `20` · `23` (기본값: `20`) |
+| `--pkg-manager` | | `new` | C++ 패키지 매니저 `vcpkg` · `conan` · `none` (기본값: `vcpkg`) |
+| `--license` | | `new` | 라이선스 `mit` · `apache-2.0` |
+| `--ci` | | `new` | CI 워크플로 파일 포함 |
+| `--llm` | | `new` | `LLM_client` 연동 코드 포함 (cpp) |
+| `--wcppcli` | | `new` | `wcppcli` 연동 코드 포함 (cpp, 기본값 `true`) |
 | `--profile` | | `new` | 생성 단계별 성능 프로파일 출력 |
 | `--module` | | `new` | Go 모듈 경로 (기본값: 프로젝트 이름) |
 | `--force` | `-f` | `new` | 대상이 이미 존재해도 확인 없이 덮어쓰기 |

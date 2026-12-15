@@ -6,10 +6,10 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/wkqco33/wgen/generator"
-	"github.com/wkqco33/wgen/internal/cli"
 	"github.com/wkqco33/wcli"
 	"github.com/wkqco33/wcli/rich"
+	"github.com/wkqco33/wgen/generator"
+	"github.com/wkqco33/wgen/internal/cli"
 )
 
 // version 릴리스 시 -ldflags "-X main.version=v1.2.3"로 주입한다.

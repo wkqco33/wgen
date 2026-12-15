@@ -29,23 +29,28 @@ func TestTemplates_Catalog(t *testing.T) {
 		t.Fatal("expected non-empty template catalog")
 	}
 
-	// 이름은 중복 없이 카탈로그 순서를 유지해야 한다.
+	// 템플릿 ID(lang/name)는 중복 없이 카탈로그 순서를 유지해야 한다.
 	seen := make(map[string]bool)
 	for _, meta := range got {
-		if meta.Name == "" {
-			t.Fatal("expected non-empty template name")
+		if meta.Name == "" || meta.Lang == "" {
+			t.Fatalf("expected non-empty lang and name for %+v", meta)
 		}
 		if meta.Desc == "" {
-			t.Fatalf("expected non-empty description for %q", meta.Name)
+			t.Fatalf("expected non-empty description for %q", meta.ID())
 		}
-		if seen[meta.Name] {
-			t.Fatalf("duplicate template name %q", meta.Name)
+		if seen[meta.ID()] {
+			t.Fatalf("duplicate template id %q", meta.ID())
 		}
-		seen[meta.Name] = true
+		seen[meta.ID()] = true
 	}
 
-	// 핵심 템플릿이 반드시 포함되어야 한다.
-	for _, want := range []string{"minimal", "full", "gin", "fiber", "echo", "fyne", "library"} {
+	// 핵심 템플릿이 반드시 포함되어야 한다. (Go 7종 + 언어별 최소 1종)
+	for _, want := range []string{
+		"go/minimal", "go/full", "go/gin", "go/fiber", "go/echo", "go/fyne", "go/library",
+		"py/cli", "py/gui", "py/server",
+		"cpp/cli", "cpp/library",
+		"rs/cli", "rs/library",
+	} {
 		if !seen[want] {
 			t.Fatalf("expected template %q in catalog, got %v", want, got)
 		}

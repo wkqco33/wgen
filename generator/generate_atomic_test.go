@@ -22,7 +22,7 @@ func TestGenerate_CleansTemporaryArtifactsOnFailure(t *testing.T) {
 	})
 
 	origRender := renderTemplatesFunc
-	renderTemplatesFunc = func(projectName, tmplName string, data TemplateData) error {
+	renderTemplatesFunc = func(projectName, lang, tmplName string, data TemplateData) error {
 		if err := os.MkdirAll(projectName, 0o755); err != nil {
 			return err
 		}

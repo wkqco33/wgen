@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/wkqco33/wcli"
 	"github.com/wkqco33/wgen/ai"
 	"github.com/wkqco33/wgen/config"
 	"github.com/wkqco33/wgen/generator"
-	"github.com/wkqco33/wcli"
 )
 
 const aiLong = `자연어 요청을 기존 wgen 템플릿 생성 계획으로 변환합니다.

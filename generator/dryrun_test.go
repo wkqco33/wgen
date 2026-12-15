@@ -79,7 +79,7 @@ func TestDryRun_FileListMatchesGenerate(t *testing.T) {
 // TestDryRun_SurfacesTemplateExecutionErrors dry-run은 파일 목록만 세는 것이
 // 아니라 템플릿을 실제로 실행해 검증해야 한다(디스크에는 쓰지 않음).
 func TestDryRun_SurfacesTemplateExecutionErrors(t *testing.T) {
-	const srcPath = "minimal/main.go.tmpl"
+	const srcPath = "go/minimal/main.go.tmpl"
 	bad, err := template.New("bad").Parse("{{.NoSuchField}}")
 	if err != nil {
 		t.Fatalf("parse failed: %v", err)

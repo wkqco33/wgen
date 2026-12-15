@@ -37,7 +37,7 @@ func BenchmarkPlanFiles(b *testing.B) {
 		b.Run(tmpl, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := planFiles(tmpl, data); err != nil {
+				if _, err := planFiles(LangGo, tmpl, data); err != nil {
 					b.Fatalf("planFiles failed: %v", err)
 				}
 			}

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wkqco33/wgen/internal/cli"
 	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wgen/internal/cli"
 )
 
 // repoFile 저장소 루트의 파일을 읽는다(테스트는 패키지 디렉토리에서 실행된다).

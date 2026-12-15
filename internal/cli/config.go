@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/wkqco33/wcli"
 	"github.com/wkqco33/wgen/config"
 	"github.com/wkqco33/wgen/generator"
-	"github.com/wkqco33/wcli"
 	"gopkg.in/yaml.v3"
 )
 

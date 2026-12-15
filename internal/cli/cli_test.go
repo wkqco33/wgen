@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wkqco33/wgen/generator"
 	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wgen/generator"
 )
 
 // testEnv 실행 환경과 출력 버퍼를 묶어 커맨드 실행을 돕는다.
@@ -540,11 +540,11 @@ func TestListCmd_JSONFormatSchema(t *testing.T) {
 	}
 	want := make(map[string]bool)
 	for _, meta := range generator.Templates() {
-		want[meta.Name] = true
+		want[meta.ID()] = true
 	}
 	for _, info := range got.Templates {
-		if !want[info.Name] {
-			t.Fatalf("unexpected template %q in JSON output", info.Name)
+		if !want[info.ID] {
+			t.Fatalf("unexpected template %q in JSON output", info.ID)
 		}
 		if info.Desc == "" {
 			t.Fatalf("expected non-empty description for %q", info.Name)
@@ -558,7 +558,7 @@ func TestListCmd_TableFormatHasBoxDrawing(t *testing.T) {
 	if err := te.run(t, listSub, "list", "--format", "table"); err != nil {
 		t.Fatalf("list --format table 실행 실패: %v", err)
 	}
-	if !strings.Contains(te.Stdout.String(), "이름") {
+	if !strings.Contains(te.Stdout.String(), "템플릿") {
 		t.Fatalf("expected table header, got:\n%s", te.Stdout.String())
 	}
 }

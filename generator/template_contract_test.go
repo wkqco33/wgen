@@ -25,7 +25,7 @@ func TestTemplates_VersionIsStampable(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.template, func(t *testing.T) {
-			content := readTemplateFile(t, tc.template+"/main.go.tmpl")
+			content := readTemplateFile(t, "go/"+tc.template+"/main.go.tmpl")
 
 			if !strings.Contains(content, `var version = "dev"`) {
 				t.Fatalf("expected stampable %q declaration, got:\n%s", `var version = "dev"`, content)
@@ -39,23 +39,25 @@ func TestTemplates_VersionIsStampable(t *testing.T) {
 
 // TestTemplates_NoHardcodedVersion 모든 템플릿은 릴리스 버전을 상수로 박아두지 않는다.
 func TestTemplates_NoHardcodedVersion(t *testing.T) {
-	entries, err := templates.FS.ReadDir(".")
-	if err != nil {
-		t.Fatalf("read embed FS failed: %v", err)
-	}
-
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			continue
+	for _, lang := range Languages() {
+		entries, err := templates.FS.ReadDir(lang)
+		if err != nil {
+			t.Fatalf("read embed FS failed: %v", err)
 		}
-		t.Run(entry.Name(), func(t *testing.T) {
-			for _, path := range templateFiles(t, entry.Name()) {
-				content := readTemplateFile(t, path)
-				if strings.Contains(content, "const version") {
-					t.Errorf("hardcoded version constant in %s:\n%s", path, content)
-				}
+
+		for _, entry := range entries {
+			if !entry.IsDir() {
+				continue
 			}
-		})
+			t.Run(lang+"/"+entry.Name(), func(t *testing.T) {
+				for _, path := range templateFiles(t, lang+"/"+entry.Name()) {
+					content := readTemplateFile(t, path)
+					if strings.Contains(content, "const version") {
+						t.Errorf("hardcoded version constant in %s:\n%s", path, content)
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -64,17 +66,17 @@ func TestTemplates_NoHardcodedVersion(t *testing.T) {
 func TestTemplates_GoModMatchesRootModule(t *testing.T) {
 	rootGo, rootWCLI := readRootGoMod(t)
 
-	entries, err := templates.FS.ReadDir(".")
+	entries, err := templates.FS.ReadDir(LangGo)
 	if err != nil {
 		t.Fatalf("read embed FS failed: %v", err)
 	}
 
 	checked := 0
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), "_") {
 			continue
 		}
-		path := entry.Name() + "/go.mod.tmpl"
+		path := LangGo + "/" + entry.Name() + "/go.mod.tmpl"
 		content, err := templates.FS.ReadFile(path)
 		if err != nil {
 			continue

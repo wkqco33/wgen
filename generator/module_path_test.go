@@ -14,12 +14,12 @@ func TestGenerate_NoModulePathDuplication(t *testing.T) {
 	const moduleName = "github.com/user/sample"
 
 	for _, meta := range Templates() {
-		t.Run(meta.Name, func(t *testing.T) {
+		t.Run(meta.ID(), func(t *testing.T) {
 			tmp := chdirTemp(t)
 			projectName := "sample-" + meta.Name
 
-			if err := Generate(projectName, Options{Template: meta.Name, ModuleName: moduleName}); err != nil {
-				t.Fatalf("generate failed (template=%s): %v", meta.Name, err)
+			if err := Generate(projectName, Options{Lang: meta.Lang, Template: meta.Name, ModuleName: moduleName}); err != nil {
+				t.Fatalf("generate failed (template=%s): %v", meta.ID(), err)
 			}
 
 			err := filepath.WalkDir(filepath.Join(tmp, projectName), func(path string, d os.DirEntry, err error) error {
