@@ -4,6 +4,20 @@
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/),
 버전 규칙은 [Semantic Versioning](https://semver.org/lang/ko/)을 따른다.
 
+## [Unreleased]
+
+### Fixed
+
+- 루트 도움말(`wgen --help`)이 통합 이전 문구("wcli 기반 Go CLI 프로젝트 템플릿 생성기")를
+  출력하던 문제. 지원 언어·`--lang` 사용법·언어별 예시를 반영하고,
+  README에 `ai` 플래그·전체 템플릿 카탈로그·`completion` 명령을 문서화했다.
+
+### Changed
+
+- `wgen ai`·`wgen config` 도움말에 사용법·문서 링크 추가
+- 드리프트 테스트가 `ai`/`config` 플래그, README 템플릿 카탈로그, 루트 서브커맨드 문서를
+  검사한다
+
 ## [0.1.0] - 2026-12-15
 
 통합 프로젝트 템플릿 생성기 `wgen`의 첫 릴리스. 버전 번호는 새 저장소 기준으로 다시 시작하며,

@@ -1,5 +1,8 @@
 # wgen 개선 계획 (체크리스트: `ncli view 24`, 2026-09-12)
 
+> 이 문서는 2026-09-12 시점의 점검 기록이다. 현재 기준 문서는 [README.md](../README.md),
+> [AGENTS.md](../AGENTS.md), [docs/TEMPLATE_CONTRACT.md](TEMPLATE_CONTRACT.md)다.
+
 기준 문서: `ncli view 24`의 **프로젝트 체크리스트**.
 점검 대상: `wgen` (Go 1.26, wcli v0.2.0 기반 CLI 템플릿 생성기).
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/wkqco33/wcli"
+	"github.com/wkqco33/wgen/generator"
 	"github.com/wkqco33/wgen/internal/cli"
 )
 
@@ -28,7 +29,13 @@ func TestReadme_DocumentsAllFlags(t *testing.T) {
 	env := cli.NewEnv(io.Discard, io.Discard, strings.NewReader(""))
 	root := newRootCmd(env)
 
-	commands := []*wcli.Command{root, cli.NewCmd(env), cli.ListCmd(env)}
+	commands := []*wcli.Command{
+		root,
+		cli.NewCmd(env),
+		cli.ListCmd(env),
+		cli.AICmd(env),
+		cli.ConfigCmd(env),
+	}
 
 	checked := 0
 	for _, c := range commands {
@@ -44,6 +51,64 @@ func TestReadme_DocumentsAllFlags(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("no flags found")
+	}
+}
+
+// TestReadme_DocumentsAllTemplates README가 통합 템플릿 카탈로그를 모두 안내한다.
+func TestReadme_DocumentsAllTemplates(t *testing.T) {
+	readme := repoFile(t, "../../README.md")
+
+	metas := generator.Templates()
+	if len(metas) == 0 {
+		t.Fatal("template catalog is empty")
+	}
+	for _, meta := range metas {
+		if !strings.Contains(readme, "`"+meta.ID()+"`") {
+			t.Errorf("README does not document template %q", meta.ID())
+		}
+	}
+	for _, lang := range generator.Languages() {
+		if !strings.Contains(readme, "`"+lang+"`") {
+			t.Errorf("README does not document language %q", lang)
+		}
+	}
+}
+
+// TestReadme_DocumentsAllCommands README가 루트 도움말에 나오는 모든 서브커맨드를 안내한다.
+func TestReadme_DocumentsAllCommands(t *testing.T) {
+	readme := repoFile(t, "../../README.md")
+	stdout, _, code := runCLI("--help")
+	if code != exitOK {
+		t.Fatalf("expected exit code %d, got %d", exitOK, code)
+	}
+
+	const header = "Available Commands:"
+	lines := strings.Split(stdout, "\n")
+	start := -1
+	for i, line := range lines {
+		if strings.TrimSpace(line) == header {
+			start = i + 1
+			break
+		}
+	}
+	if start < 0 {
+		t.Fatalf("help output has no %q section:\n%s", header, stdout)
+	}
+
+	checked := 0
+	for _, line := range lines[start:] {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			break
+		}
+		name := fields[0]
+		checked++
+		if !strings.Contains(readme, name) {
+			t.Errorf("README does not document command %q", name)
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no subcommands found in help output")
 	}
 }
 

@@ -91,7 +91,9 @@ templates/
 ## 검증
 
 ```bash
-go test ./...                        # 템플릿 렌더링·계약 테스트
+go test ./...                                       # 템플릿 렌더링·계약 테스트
+go run ./cmd/wgen list --lang py                    # 언어별 템플릿 ID 확인
 go run ./cmd/wgen new demo --lang py -t server --grpc --sqlite --dry-run
 go run ./cmd/wgen new demo --lang cpp -t cli --dry-run
+go run ./cmd/wgen new demo --lang rs -t library --dry-run
 ```

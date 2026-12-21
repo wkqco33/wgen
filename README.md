@@ -33,7 +33,7 @@ go install github.com/wkqco33/wgen/cmd/wgen@latest
 
 메인 패키지는 `cmd/wgen`에 있으므로 위 경로로 설치하면 바이너리 이름이 `wgen`가 된다.
 
-> `v0.2.1` 이하 릴리스는 모듈 경로가 저장소 URL과 달라 `go install`이 실패하고, 메인 패키지가 루트에 있었다. 다음 릴리스부터 위 명령이 동작한다.
+> `wtemp` 시절(`0.3.x` 이하) 릴리스는 모듈 경로가 저장소 URL과 달라 `go install`이 실패하고 메인 패키지가 루트에 있었다. `v0.1.0`부터 위 명령이 동작한다.
 
 ### 직접 빌드
 
@@ -63,13 +63,23 @@ go run ./cmd/wgen list
 task help
 ```
 
+## 명령
+
+| 명령 | 설명 |
+| --- | --- |
+| `wgen new` | 프로젝트 생성 |
+| `wgen list` | 템플릿 목록 출력 (`--lang`, `--format`) |
+| `wgen ai` | 자연어 요청으로 Go 템플릿 생성 계획 수립·생성 |
+| `wgen config` | 설정 파일 관리 (`init` · `path` · `show` · `set` · `unset` · `validate`) |
+| `wgen completion` | 셸 자동 완성 스크립트 생성 (`bash` · `zsh` · `fish` · `powershell`) |
+
 ## 사용법
 
 ```bash
 # 템플릿 목록
 wgen list
 
-# 프로젝트 생성 (기본 템플릿: full)
+# 프로젝트 생성 (언어별 기본 템플릿: go/full, py/cli, cpp/cli, rs/cli)
 wgen new <project-name>
 
 # 템플릿 지정 ("<lang>/<template>" 또는 --lang + -t)
@@ -103,7 +113,10 @@ wgen new <project-name> --sqlite
 wgen new <project-name> --sqlite -t gin
 
 # 생성 단계별 성능 측정
-wgen new <project-name> -t library --profile
+wgen new <project-name> --lang go -t library --profile
+
+# 셸 자동 완성 스크립트 생성
+wgen completion bash
 ```
 
 `--profile`을 사용하면 생성 단계 시간(`render`, `postprocess`, `total`)이 stderr로 출력된다.
@@ -116,7 +129,7 @@ wgen new <project-name> -t library --profile
 | --- | --- | --- | --- |
 | `--lang` | | `new`, `list` | 대상 언어 `go` · `py` · `cpp` · `rs` (기본값: `go`) |
 | `--template` | `-t` | `new` | 템플릿 이름 또는 `<lang>/<template>` (기본값: 언어별 기본값) |
-| `--sqlite` | | `new` | SQLite 지원 추가 (go, py) |
+| `--sqlite` | | `new`, `ai` | SQLite 지원 추가 (go, py) |
 | `--grpc` | | `new` | gRPC 지원 추가 (py) |
 | `--package` | | `new` | Python 패키지 이름 (기본값: 프로젝트 이름에서 파생) |
 | `--description` | | `new` | 프로젝트 설명 |
@@ -128,12 +141,15 @@ wgen new <project-name> -t library --profile
 | `--llm` | | `new` | `LLM_client` 연동 코드 포함 (cpp) |
 | `--wcppcli` | | `new` | `wcppcli` 연동 코드 포함 (cpp, 기본값 `true`) |
 | `--profile` | | `new` | 생성 단계별 성능 프로파일 출력 |
-| `--module` | | `new` | Go 모듈 경로 (기본값: 프로젝트 이름) |
+| `--module` | | `new`, `ai` | Go 모듈 경로 (기본값: 프로젝트 이름) |
+| `--name` | | `ai` | 프로젝트 이름을 직접 지정 |
+| `--provider` | | `ai` | AI provider를 덮어쓰기 (`ollama` · `openai` · `openai-compatible` · `azure`) |
+| `--model` | | `ai` | AI 모델을 덮어쓰기 |
 | `--force` | `-f` | `new` | 대상이 이미 존재해도 확인 없이 덮어쓰기 |
-| `--output` | `-o` | `new` | 생성 위치 (기본값: 현재 디렉토리) |
-| `--dry-run` | `-n` | `new` | 생성 없이 파일 목록만 출력 |
-| `--git` | | `new` | 생성 후 git 저장소 초기화 |
-| `--format` | | `new`, `list` | 출력 형식 `table` · `plain` · `json` |
+| `--output` | `-o` | `new`, `ai` | 생성 위치 (기본값: 현재 디렉토리) |
+| `--dry-run` | `-n` | `new`, `ai` | 생성 없이 파일 목록·계획만 출력 |
+| `--git` | | `new`, `ai` | 생성 후 git 저장소 초기화 |
+| `--format` | | `new`, `list`, `ai` | 출력 형식 `table` · `plain` · `json` (`ai`는 `json`만 지원) |
 | `--no-color` | | 전역 | 색상 출력 사용 안 함 (`NO_COLOR` 환경변수도 동일) |
 | `--no-input` | | 전역 | 대화형 입력 금지 (프롬프트가 필요하면 종료 코드 5로 실패) |
 | `--quiet` | `-q` | 전역 | 진행 메시지 억제 (결과·오류는 유지) |
@@ -151,7 +167,7 @@ wgen new <project-name> -t library --profile
 파이프·CI에서는 stdout이 터미널이 아니면 `--format` 기본값이 `plain`이 된다.
 
 ```bash
-wgen list --format json | jq -r '.templates[].name'
+wgen list --format json | jq -r '.templates[].id'
 wgen new myapp --dry-run | while read -r f; do echo "check $f"; done
 ```
 
@@ -177,19 +193,31 @@ wgen new myapp --dry-run | while read -r f; do echo "check $f"; done
 
 ## 템플릿 목록
 
-템플릿 이름/설명의 기준은 `wgen list` 출력이다. `--format plain`은 `이름<TAB>설명`, `--format json`은 JSON 한 줄이다.
+템플릿 ID/설명의 기준은 `wgen list` 출력이다. 템플릿 ID는 `<lang>/<template>` 형식이다.
+`--format plain`은 `ID<TAB>설명`, `--format json`은 `{"templates":[...]}` 형태의 JSON 한 줄이다.
+JSON 항목은 `id`, `lang`, `name`, `desc`, `sqlite`, `grpc` 필드를 가진다.
 
 현재 템플릿:
 
-- `minimal` — 루트 커맨드만 있는 최소 구조
-- `full` — 서브커맨드 + wcli 설정이 포함된 전체 구조
-- `gin` — CLI + Gin 웹서버 (REST API 스켈레톤)
-- `fiber` — CLI + Fiber 웹서버 (REST API 스켈레톤)
-- `echo` — CLI + Echo 웹서버 (REST API 스켈레톤)
-- `fyne` — CLI + Fyne GUI 앱
-- `library` — Go 라이브러리 스켈레톤
-
-`--format json`은 이름·설명에 더해 해당 템플릿의 `--sqlite` 지원 여부(`sqlite`)를 함께 출력한다.
+- `go/minimal` — Go 루트 커맨드만 있는 최소 구조
+- `go/full` — Go 서브커맨드 + wcli 설정이 포함된 전체 구조 (기본값)
+- `go/gin` — Go CLI + Gin 웹서버 (REST API 스켈레톤)
+- `go/fiber` — Go CLI + Fiber 웹서버 (REST API 스켈레톤)
+- `go/echo` — Go CLI + Echo 웹서버 (REST API 스켈레톤)
+- `go/fyne` — Go CLI + Fyne GUI 앱
+- `go/library` — Go 라이브러리 스켈레톤
+- `py/cli` — Python CLI (wpycli + wpyconf + wpylog, 기본값)
+- `py/gui` — Python GUI (PySide6 + wpyconf + wpylog)
+- `py/server` — Python API 서버 (FastAPI + wpyconf + wpylog)
+- `cpp/cli` — C++ CLI (wcppcli + CMakePresets, 기본값)
+- `cpp/gui-qt` — C++ Qt GUI
+- `cpp/gui-sdl2` — C++ SDL2 GUI
+- `cpp/gui-imgui` — C++ Dear ImGui GUI
+- `cpp/gui-package` — C++ GUI 패키지 모드
+- `cpp/gui-minimal` — C++ 최소 GUI 스캐폴드
+- `cpp/library` — C++ 라이브러리 (static/shared/header-only)
+- `rs/cli` — Rust CLI (wrcli, 기본값)
+- `rs/library` — Rust 라이브러리
 
 ## AI 기반 생성
 
@@ -224,25 +252,32 @@ wgen ai "작은 Go CLI 도구" --dry-run
 ```
 
 `wgen ai`는 자연어 요청을 기존 템플릿 선택 계획으로 변환하고, 실제 파일 생성은
-기존 generator의 검증 및 원자적 생성 경로를 사용합니다.
+기존 generator의 검증 및 원자적 생성 경로를 사용합니다. 현재 계획 대상은 Go 템플릿으로 한정된다.
+`--name`, `--module`, `--provider`, `--model`, `--output`, `--sqlite`, `--dry-run`, `--git`,
+`--format json`으로 계획과 생성을 덮어쓸 수 있다.
 
-## `--sqlite` 옵션
+## `--sqlite`·`--grpc` 옵션
 
-- `--sqlite`는 `minimal`, `full`, `gin`, `fiber`, `echo` 템플릿에서만 실제 코드/의존성에 반영된다.
-- `fyne`, `library` 템플릿에서는 지원하지 않으며, 지정 시 경고가 출력되고 옵션이 무시된다.
-- SQLite 드라이버(`gorm.io/driver/sqlite`)는 CGO가 필요하므로 `gcc`가 설치되어 있어야 한다.
+- `--sqlite`는 `go/minimal`, `go/full`, `go/gin`, `go/fiber`, `go/echo`와
+  `py/cli`, `py/gui`, `py/server`에서 실제 코드·의존성에 반영된다.
+- 지원하지 않는 템플릿(`go/fyne`, `go/library`, cpp·rs 전체)에 지정하면 경고가 출력되고 무시된다.
+- `--grpc`는 `py/cli`, `py/gui`, `py/server`에서만 지원한다.
+- Go SQLite 드라이버(`gorm.io/driver/sqlite`)는 CGO가 필요하므로 `gcc`가 설치되어 있어야 한다.
 
 ## 생성 후 시작
 
 ```bash
+# Go
 wgen new my-tool
-cd my-tool
-go mod tidy
-go build .
-./my-tool --help
+cd my-tool && go mod tidy && go build . && ./my-tool --help
+
+# Python · C++ · Rust
+wgen new my-app --lang py -t cli
+wgen new my-app --lang cpp -t cli
+wgen new my-app --lang rs -t cli
 ```
 
-생성된 프로젝트는 공개된 `wcli` 라이브러리를 Go 모듈 의존성으로 사용한다.
+사용한 언어의 사내 라이브러리(`wcli`, `wpycli`/`wpyconf`/`wpylog`, `wcppcli`, `wrcli`)를 기본 의존성으로 사용한다.
 
 ## 빌드
 
@@ -259,7 +294,7 @@ task lint            # gofmt + go vet
 task coverage-check  # 커버리지 임계값(85%) 검증
 task vuln            # govulncheck (별도 설치 필요)
 task bench           # 생성 성능 벤치마크
-task smoke           # 생성된 템플릿의 go build 검증
+task smoke           # 생성된 Go 템플릿의 go build 검증
 task clean           # 빌드 산출물 삭제
 task uninstall
 task help            # wgen 사용법 출력 (바이너리 --help 기반)
@@ -285,11 +320,11 @@ task vuln          # 알려진 취약점 검사
 - 커밋 전 `task test`가 통과해야 하며, 템플릿/생성 로직 변경 시 `task smoke`도 확인한다.
 - 템플릿 계약 테스트가 `templates/*/go.mod.tmpl`의 Go/wcli 버전을 루트 `go.mod`와 대조하고,
   README·`task help` 드리프트도 테스트로 감지한다.
-- 커버리지 임계값은 85%이며, 집계는 Go 툴체인에 따라 다르다(go1.26.1 기준 88.7%).
+- 커버리지 임계값은 85%이며, 집계는 Go 툴체인에 따라 다르다(go.mod의 Go 버전 기준).
 
 ## 스모크 검증
 
-핵심 템플릿 생성 후 `go build ./...` 컴파일 가능 여부를 자동 검증한다.
+핵심 Go 템플릿 생성 후 `go build ./...` 컴파일 가능 여부를 자동 검증한다.
 
 - 커버리지: `minimal/full` 기본 + sqlite on/off, `gin`/`fiber`/`echo` 기본, `library` 기본,
   `--module` 경로 지정 케이스(`full`, `library`)
@@ -312,7 +347,7 @@ task bench
 
 # 단계별 시간을 포함한 수동 측정
 go build -o ./wgen ./cmd/wgen
-./wgen new perf-lib -t library --profile
+./wgen new perf-lib --lang go -t library --profile
 ```
 
 측정된 기준값(로컬):

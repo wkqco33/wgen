@@ -53,7 +53,7 @@ task coverage-html   # generate HTML report (coverage.html)
 task lint            # gofmt + go vet
 task vuln            # govulncheck (separate installation required)
 task bench           # generation performance benchmark
-task smoke           # go build verification of generated templates (-tags=smoke)
+task smoke           # go build verification of generated Go templates (-tags=smoke)
 ```
 
 - **While developing**: keep `task test-watch` running to auto-verify each edit.
@@ -219,6 +219,8 @@ task coverage-check
 ## 11. Cautions
 
 - **The `smoke` tests are slow**: they fetch dependencies over the network and run `go build`.
+  They cover the Go template matrix only; validate Python, C++, and Rust templates with
+  `wgen new ... --dry-run` and the rendering tests.
   Run them only when changing template/generation logic, not on every commit.
 - **sqlite case**: the smoke test skips with `t.Skip` when `CGO_ENABLED=0`, `gcc` is missing, or on Windows. (Intended behavior.)
 - **`fyne` template**: excluded from the smoke matrix because the GUI build needs system headers (X11/OpenGL).
