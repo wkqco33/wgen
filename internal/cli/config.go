@@ -21,7 +21,9 @@ const configLong = `wgen 설정 파일을 관리합니다.
   show       병합된 설정을 출력합니다
   set        설정 값을 변경합니다
   unset      설정 값을 기본값으로 되돌립니다
-  validate   설정 파일을 검증합니다`
+  validate   설정 파일을 검증합니다
+
+문서: https://github.com/wkqco33/wgen`
 
 func ConfigCmd(env *Env) *wcli.Command {
 	cmd := &wcli.Command{Use: "config", Short: "wgen 설정 파일을 관리합니다", Long: configLong}

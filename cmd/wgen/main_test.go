@@ -286,6 +286,28 @@ func TestRun_HelpIncludesDocsAndExitCodes(t *testing.T) {
 	}
 }
 
+// TestRun_HelpReflectsUnifiedLanguages 루트 도움말이 통합 생성기(Go·Python·C++·Rust)를 안내한다.
+func TestRun_HelpReflectsUnifiedLanguages(t *testing.T) {
+	stdout, _, code := runCLI("--help")
+	if code != exitOK {
+		t.Fatalf("expected exit code %d, got %d", exitOK, code)
+	}
+	for _, want := range []string{
+		"Python",
+		"C++",
+		"Rust",
+		"--lang",
+		"wgen list --lang",
+	} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("expected root help to contain %q, got:\n%s", want, stdout)
+		}
+	}
+	if strings.Contains(stdout, "wcli 기반 Go CLI 프로젝트 템플릿 생성기") {
+		t.Fatalf("root help still describes a Go-only generator:\n%s", stdout)
+	}
+}
+
 func TestNewCmdHelp_HasFullPathAndExamples(t *testing.T) {
 	stdout, _, code := runCLI("new", "--help")
 	if code != exitOK {

@@ -46,7 +46,10 @@ const (
 	exitInputNeeded = 5
 )
 
-const rootLong = `wcli 기반 Go CLI 프로젝트 템플릿 생성기.
+const rootLong = `Go·Python·C++·Rust 프로젝트 템플릿을 하나의 CLI로 생성하는 통합 생성기.
+
+지원 언어: go (wcli) · py (wpycli/wpyconf/wpylog) · cpp (wcppcli) · rs (wrcli)
+템플릿은 "<lang>/<template>" 형식으로 지정하거나 --lang과 -t를 따로 넘긴다.
 
 사용법:
   wgen <command> [flags]
@@ -55,8 +58,12 @@ const rootLong = `wcli 기반 Go CLI 프로젝트 템플릿 생성기.
 
 예시:
   wgen list
-  wgen new my-app
-  wgen new my-app -t minimal --module github.com/user/my-app
+  wgen list --lang py
+  wgen new my-app                                  # go/full
+  wgen new my-app -t go/minimal --module github.com/user/my-app
+  wgen new my-app --lang py -t server --grpc --sqlite
+  wgen new my-app --lang cpp -t gui-qt --license mit --ci
+  wgen new my-app --lang rs -t cli
   wgen new my-app --dry-run --format json
   wgen ai "Gin 기반 SQLite TODO API"
   wgen config init
@@ -93,7 +100,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 func newRootCmd(env *cli.Env) *wcli.Command {
 	root := &wcli.Command{
 		Use:           "wgen",
-		Short:         "wcli 기반 Go CLI 프로젝트 템플릿 생성기",
+		Short:         "Go·Python·C++·Rust 프로젝트 템플릿 통합 생성기",
 		Long:          rootLong,
 		Version:       resolveVersion(),
 		OutWriter:     env.Stdout,

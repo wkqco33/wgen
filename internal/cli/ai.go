@@ -11,12 +11,19 @@ import (
 )
 
 const aiLong = `자연어 요청을 기존 wgen 템플릿 생성 계획으로 변환합니다.
+현재 계획 대상은 Go 템플릿으로 한정된다.
+
+사용법:
+  wgen ai <request> [flags]
 
 예시:
   wgen ai "Gin 기반의 SQLite TODO REST API"
   wgen ai "작은 Go CLI 도구" --name my-tool --dry-run
+  wgen ai "Gin REST API" --provider openai --model gpt-4o-mini --format json
 
-AI는 계획만 만들고 실제 파일 생성은 검증된 wgen generator가 수행합니다.`
+AI는 계획만 만들고 실제 파일 생성은 검증된 wgen generator가 수행합니다.
+
+문서: https://github.com/wkqco33/wgen`
 
 type aiResult struct {
 	Request string   `json:"request"`
