@@ -72,6 +72,23 @@ func TestResolvePath_PrefersWGENConfig(t *testing.T) {
 	}
 }
 
+func TestResolvePathWithWarn_WarnsDeprecatedWTEMPConfig(t *testing.T) {
+	t.Setenv("WGEN_CONFIG", "")
+	wtempPath := filepath.Join(t.TempDir(), "wtemp.yaml")
+	t.Setenv("WTEMP_CONFIG", wtempPath)
+	var warnings []string
+	got, err := ResolvePathWithWarn("", func(format string, a ...any) {
+		warnings = append(warnings, fmt.Sprintf(format, a...))
+	})
+	if err != nil || got != wtempPath {
+		t.Fatalf("expected %q, got %q (err=%v)", wtempPath, got, err)
+	}
+	joined := strings.Join(warnings, "\n")
+	if !strings.Contains(joined, "WTEMP_CONFIG") || !strings.Contains(joined, "WGEN_CONFIG") {
+		t.Fatalf("expected deprecation warning naming both variables, got %q", joined)
+	}
+}
+
 func TestResolvePath_FallsBackToWTEMPConfig(t *testing.T) {
 	wtempPath := filepath.Join(t.TempDir(), "wtemp.yaml")
 	t.Setenv("WGEN_CONFIG", "")

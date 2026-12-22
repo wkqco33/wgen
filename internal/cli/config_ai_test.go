@@ -14,7 +14,7 @@ import (
 
 func TestConfigCmd_InitPathSetShowValidate(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	if err := te.run(t, ConfigCmd, "config", "init"); err != nil {
 		t.Fatalf("config init failed: %v", err)
@@ -26,7 +26,7 @@ func TestConfigCmd_InitPathSetShowValidate(t *testing.T) {
 		t.Fatalf("config validate failed: %v", err)
 	}
 
-	show := newTestEnv()
+	show := newTestEnv(t)
 	show.Env.ConfigPath = path
 	if err := show.run(t, ConfigCmd, "config", "show", "--format", "json"); err != nil {
 		t.Fatalf("config show failed: %v", err)
@@ -39,7 +39,7 @@ func TestConfigCmd_InitPathSetShowValidate(t *testing.T) {
 		t.Fatalf("expected configured model, got %q", got.AI.Model)
 	}
 
-	pathOut := newTestEnv()
+	pathOut := newTestEnv(t)
 	pathOut.Env.ConfigPath = path
 	if err := pathOut.run(t, ConfigCmd, "config", "path"); err != nil {
 		t.Fatalf("config path failed: %v", err)
@@ -56,7 +56,7 @@ func TestConfigCmd_ShowMasksAPIKey(t *testing.T) {
 	if err := config.Save(path, cfg); err != nil {
 		t.Fatalf("save config failed: %v", err)
 	}
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	if err := te.run(t, ConfigCmd, "config", "show"); err != nil {
 		t.Fatalf("config show failed: %v", err)
@@ -84,7 +84,7 @@ func TestAICmd_DryRunUsesConfiguredProvider(t *testing.T) {
 	if err := config.Save(path, cfg); err != nil {
 		t.Fatalf("save config failed: %v", err)
 	}
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	if err := te.run(t, AICmd, "ai", "Gin API", "--dry-run", "--format", "json"); err != nil {
 		t.Fatalf("ai dry-run failed: %v\nstderr=%s", err, te.Stderr.String())
@@ -95,7 +95,7 @@ func TestAICmd_DryRunUsesConfiguredProvider(t *testing.T) {
 }
 
 func TestAICmd_MissingRequest(t *testing.T) {
-	te := newTestEnv()
+	te := newTestEnv(t)
 	if err := te.run(t, AICmd, "ai"); err == nil {
 		t.Fatal("expected missing request error")
 	}
@@ -106,7 +106,7 @@ func TestConfigCmd_InitRejectsExistingFile(t *testing.T) {
 	if err := os.WriteFile(path, []byte("version: 1\n"), 0o600); err != nil {
 		t.Fatalf("write config failed: %v", err)
 	}
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	if err := te.run(t, ConfigCmd, "config", "init"); err == nil {
 		t.Fatal("expected existing config error")

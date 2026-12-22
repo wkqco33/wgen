@@ -7,7 +7,7 @@ import (
 
 func TestConfigCmd_UnsetAndErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	if err := te.run(t, ConfigCmd, "config", "init"); err != nil {
 		t.Fatalf("init failed: %v", err)

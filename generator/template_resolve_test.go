@@ -43,6 +43,18 @@ func TestResolveTemplate_IDAndBareNames(t *testing.T) {
 	}
 }
 
+func TestOptionSupport_CoversCatalog(t *testing.T) {
+	metas := Templates()
+	if len(optionSupportByTemplate) != len(metas) {
+		t.Fatalf("option support entries = %d, templates = %d", len(optionSupportByTemplate), len(metas))
+	}
+	for _, meta := range metas {
+		if _, ok := optionSupportByTemplate[meta.ID()]; !ok {
+			t.Errorf("template %q has no option support entry", meta.ID())
+		}
+	}
+}
+
 func TestSupportedOptions_PerTemplate(t *testing.T) {
 	tests := []struct {
 		id   string

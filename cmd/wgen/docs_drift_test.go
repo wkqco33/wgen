@@ -3,6 +3,7 @@ package main
 import (
 	"io"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -109,6 +110,34 @@ func TestReadme_DocumentsAllCommands(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("no subcommands found in help output")
+	}
+}
+
+// TestReadme_DocumentsListOptionFields README가 list JSON의 옵션 지원 필드를 모두 문서화한다.
+func TestReadme_DocumentsListOptionFields(t *testing.T) {
+	readme := repoFile(t, "../../README.md")
+	typ := reflect.TypeOf(generator.OptionSupport{})
+	for i := 0; i < typ.NumField(); i++ {
+		key := strings.Split(typ.Field(i).Tag.Get("json"), ",")[0]
+		if key == "" || key == "-" {
+			continue
+		}
+		if !strings.Contains(readme, "`"+key+"`") {
+			t.Errorf("README does not document list JSON option field %q", key)
+		}
+	}
+}
+
+// TestReadme_DocumentsExitCodes README가 문서화된 종료 코드를 모두 안내한다.
+func TestReadme_DocumentsExitCodes(t *testing.T) {
+	readme := repoFile(t, "../../README.md")
+	if !strings.Contains(readme, "### 종료 코드") {
+		t.Fatal("README is missing the exit code section")
+	}
+	for _, code := range []string{"0", "1", "2", "3", "4", "5"} {
+		if !strings.Contains(readme, "| "+code+" |") {
+			t.Errorf("README does not document exit code %s", code)
+		}
 	}
 }
 

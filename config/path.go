@@ -18,6 +18,12 @@ func DefaultPath() (string, error) {
 }
 
 func ResolvePath(override string) (string, error) {
+	return ResolvePathWithWarn(override, nil)
+}
+
+// ResolvePathWithWarn resolves the config path, preferring WGEN_CONFIG and
+// reporting the deprecated WTEMP_CONFIG fallback through warn.
+func ResolvePathWithWarn(override string, warn func(format string, a ...any)) (string, error) {
 	if override != "" {
 		return override, nil
 	}
@@ -25,6 +31,9 @@ func ResolvePath(override string) (string, error) {
 		return env, nil
 	}
 	if env := os.Getenv("WTEMP_CONFIG"); env != "" {
+		if warn != nil {
+			warn("[yellow]주의:[/yellow] WTEMP_CONFIG 환경변수는 deprecated입니다. WGEN_CONFIG를 사용하세요.")
+		}
 		return env, nil
 	}
 	return DefaultPath()

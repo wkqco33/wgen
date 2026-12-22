@@ -10,7 +10,7 @@ import (
 
 // TestListCmd_LangFilter --lang 필터는 해당 언어만 남기고 잘못된 언어는 거부한다.
 func TestListCmd_LangFilter(t *testing.T) {
-	te := newTestEnv()
+	te := newTestEnv(t)
 	if err := te.run(t, listSub, "list", "--lang", "py", "--format", "json"); err != nil {
 		t.Fatalf("list --lang py 실패: %v", err)
 	}
@@ -31,7 +31,7 @@ func TestListCmd_LangFilter(t *testing.T) {
 		}
 	}
 
-	te = newTestEnv()
+	te = newTestEnv(t)
 	err := te.run(t, listSub, "list", "--lang", "ruby")
 	if err == nil {
 		t.Fatal("expected usage error for unknown lang")
@@ -69,7 +69,7 @@ func TestPostGenerateHints(t *testing.T) {
 
 // TestNewCmd_LangOptionDryRun --lang 옵션이 dry-run 결과와 안내에 반영된다.
 func TestNewCmd_LangOptionDryRun(t *testing.T) {
-	te := newTestEnv()
+	te := newTestEnv(t)
 	chdirTemp(t)
 	err := te.run(t, NewCmd, "new", "demo", "--lang", "py", "-t", "server", "--format", "json", "--dry-run")
 	if err != nil {
@@ -90,7 +90,7 @@ func TestNewCmd_LangOptionDryRun(t *testing.T) {
 
 // TestNewCmd_LangTemplateConflict --lang과 템플릿 ID 언어가 다르면 사용법 오류다.
 func TestNewCmd_LangTemplateConflict(t *testing.T) {
-	te := newTestEnv()
+	te := newTestEnv(t)
 	chdirTemp(t)
 	err := te.run(t, NewCmd, "new", "demo", "--lang", "py", "-t", "go/full", "--dry-run")
 	if err == nil {

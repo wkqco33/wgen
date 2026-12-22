@@ -179,7 +179,7 @@ wgen new myapp --dry-run | while read -r f; do echo "check $f"; done
 | 1 | 일반·내부 오류 |
 | 2 | 사용법·입력 검증 오류 (인자 누락, 잘못된 이름/템플릿/플래그) |
 | 3 | 대상 경로 충돌 |
-| 4 | 외부 도구(git) 실행 실패 |
+| 4 | 외부 도구(git)·AI provider 실행 실패 |
 | 5 | 비대화형 환경에서 확인 입력이 필요 |
 
 ### 덮어쓰기 확인
@@ -195,7 +195,11 @@ wgen new myapp --dry-run | while read -r f; do echo "check $f"; done
 
 템플릿 ID/설명의 기준은 `wgen list` 출력이다. 템플릿 ID는 `<lang>/<template>` 형식이다.
 `--format plain`은 `ID<TAB>설명`, `--format json`은 `{"templates":[...]}` 형태의 JSON 한 줄이다.
-JSON 항목은 `id`, `lang`, `name`, `desc`, `sqlite`, `grpc` 필드를 가진다.
+JSON 항목은 `id`, `lang`, `name`, `desc`, `sqlite`, `grpc`, `license`, `ci`, `llm`,
+`wcppcli`, `cpp_standard`, `pkg_manager` 필드를 가진다.
+`new --dry-run --format json`은 `project`, `lang`, `template`, `module`, `sqlite`, `files`와
+해당 템플릿이 지원하는 옵션(`grpc`, `description`, `package_name`, `license`, `ci`,
+`cpp_standard`, `pkg_manager`)을 함께 출력한다.
 
 현재 템플릿:
 
@@ -249,6 +253,10 @@ API 키를 사용하는 provider의 키는 `config show`에서 마스킹됩니�
 설정 파일을 덮어쓸 수 있습니다. 기존 `WTEMP_*` 이름은 deprecated 경고와 함께 계속 동작합니다.
 `generation.default_template`에는 `go/full` 같은 템플릿 ID나 유일한 이름(`full`, `minimal` 등)을
 지정할 수 있고, 언어를 생략한 이름은 기존 기본값인 `go` 템플릿으로 해석됩니다.
+`wgen new`는 `-t`/`--template`이 없으면 `generation.default_template`을, `-o`가 없으면
+`generation.default_output`을 기본값으로 사용합니다. `--lang`이 기본 템플릿의 언어와 다른 경우 해당 언어의 기본 템플릿을 사용합니다. `generation.git`은 `--git` 미지정 시,
+`generation.confirm: false`는 `--yes` 미지정 시 확인 프롬프트 생략으로 적용됩니다.
+명령행 플래그가 항상 설정값보다 우선합니다.
 
 ```bash
 wgen config set ai.provider openai
@@ -264,6 +272,7 @@ wgen ai "작은 Go CLI 도구" --dry-run
 generator의 검증 및 원자적 생성 경로를 사용합니다. 계획의 템플릿은 `go/gin`,
 `py/server`, `cpp/cli`, `rs/cli` 같은 정규화된 `<lang>/<template>` ID로 기록됩니다.
 Go 템플릿은 `module_name`이 필요하고, 다른 언어는 비워 둘 수 있습니다.
+provider 통신 실패는 종료 코드 4, 모델이 만든 계획의 파싱·검증 실패는 종료 코드 2로 분류됩니다.
 
 ```bash
 wgen ai "FastAPI 서버"

@@ -43,7 +43,7 @@ func newAIEnv(t *testing.T, baseURL string) *testEnv {
 	if err := config.Save(path, cfg); err != nil {
 		t.Fatalf("save config failed: %v", err)
 	}
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	te.Env.Yes = true
 	return te

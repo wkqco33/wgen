@@ -8,6 +8,14 @@
 
 ### Fixed
 
+- `wgen new`가 `generation.default_template`·`default_output`·`git`·`confirm` 설정을
+  전혀 사용하지 않던 문제. `-t`/`-o`/`--git`/`--yes` 플래그가 항상 우선한다.
+- `wgen ai`의 모델 계획 파싱·검증 실패가 provider 장애(종료 코드 4)로 분류되던 문제를
+  사용법 오류(종료 코드 2)로 분리하고, `generator.Options`의 이중 검증을 제거했다.
+- `wgen new`가 `--sqlite`·`--grpc` 외의 미지원 옵션(`--license`, `--ci`, `--llm`,
+  `--cpp-standard`, `--pkg-manager`, `--wcppcli`)을 조용히 무시하던 문제를 경고로 알린다.
+- `ai` 결과 출력에 언어·gRPC·라이선스·CI 적용 여부를 표시하고, `new --dry-run --format json`이
+  실제 적용된 지원 옵션을 출력한다.
 - `wgen ai`가 통합 이후 템플릿에서 Go 전용 가정으로 동작하던 문제.
   - 계획 스키마가 `lang`을 포함하고 템플릿을 `<lang>/<template>` ID로 열거해
     `cli`·`library` 같은 중복 이름이 생성 단계에서 실패하던 경로를 제거했다.
@@ -23,6 +31,16 @@
   `cpp_standard`, `pkg_manager`)을 출력한다.
 - `generation.default_template`이 `<lang>/<template>` ID와 유일한 템플릿 이름을 검증한다.
 - 환경변수 `WGEN_*` 접두사를 추가하고 기존 `WTEMP_*`는 deprecated 경고와 함께 유지한다.
+- `WTEMP_CONFIG` 사용 시에도 deprecated 경고를 출력한다.
+
+### Changed
+
+- `generator/generator.go`(813줄)를 `types.go`·`catalog.go`·`resolve.go`·`generate.go`·`render.go`·`profile.go`로
+  책임 단위 분할했다.
+- 템플릿별 옵션 지원 메타데이터를 `optionSupportByTemplate` 맵으로 모으고 카탈로그 계약
+  테스트로 누락을 막는다.
+- `internal/cli`의 설정 로딩을 `loadConfig`/`loadConfigWith`로 통합하고,
+  `cli_test.go`를 `new_test.go`·`list_test.go`로 분리했다.
 
 ## [0.1.1] - 2026-12-21
 

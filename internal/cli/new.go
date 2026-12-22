@@ -33,12 +33,19 @@ const newLong = `지정한 이름으로 프로젝트를 생성합니다.
 
 // dryRunResult new --dry-run의 기계 판독 결과
 type dryRunResult struct {
-	Project  string   `json:"project"`
-	Lang     string   `json:"lang"`
-	Template string   `json:"template"`
-	Module   string   `json:"module"`
-	SQLite   bool     `json:"sqlite"`
-	Files    []string `json:"files"`
+	Project     string   `json:"project"`
+	Lang        string   `json:"lang"`
+	Template    string   `json:"template"`
+	Module      string   `json:"module"`
+	SQLite      bool     `json:"sqlite"`
+	GRPC        bool     `json:"grpc,omitempty"`
+	Description string   `json:"description,omitempty"`
+	PackageName string   `json:"package_name,omitempty"`
+	License     string   `json:"license,omitempty"`
+	CI          bool     `json:"ci,omitempty"`
+	CPPStandard string   `json:"cpp_standard,omitempty"`
+	PkgManager  string   `json:"pkg_manager,omitempty"`
+	Files       []string `json:"files"`
 }
 
 // NewCmd new 서브커맨드를 만든다. 생성 결과는 stdout,
@@ -65,7 +72,8 @@ func NewCmd(env *Env) *wcli.Command {
 	var git bool
 	var format string
 
-	cmd := &wcli.Command{
+	var cmd *wcli.Command
+	cmd = &wcli.Command{
 		Use:   "new <project-name>",
 		Short: "새 프로젝트를 생성합니다",
 		Long:  newLong,
@@ -80,6 +88,32 @@ func NewCmd(env *Env) *wcli.Command {
 				)
 			}
 			projectName := ctx.Args[0]
+
+			cfg, err := loadConfig(env)
+			if err != nil {
+				return err
+			}
+			if tmplName == "" && cfg.Generation.DefaultTemplate != "" {
+				meta, err := generator.ResolveTemplate("", cfg.Generation.DefaultTemplate)
+				if err != nil {
+					return err
+				}
+				if lang == "" || lang == meta.Lang {
+					tmplName = meta.ID()
+					if lang == "" {
+						lang = meta.Lang
+					}
+				}
+			}
+			if outputDir == "" {
+				outputDir = cfg.Generation.DefaultOutput
+			}
+			if !cmd.FlagsChanged("git") && cfg.Generation.Git {
+				git = true
+			}
+			if !cmd.FlagsChanged("yes") && !cfg.Generation.Confirm {
+				env.Yes = true
+			}
 
 			opts := generator.Options{
 				Lang:          lang,
@@ -109,11 +143,33 @@ func NewCmd(env *Env) *wcli.Command {
 			tmplID := resolved.Lang + "/" + resolved.Template
 			env.debug("lang=%s template=%s module=%s target=%s", resolved.Lang, resolved.Template, resolved.ModuleName, resolved.TargetPath)
 
-			if sqlite && !generator.SQLiteSupported(tmplID) {
-				env.notice("[yellow]주의:[/yellow] %s 템플릿은 --sqlite를 지원하지 않습니다. 옵션이 무시되었습니다.", tmplID)
+			support := generator.SupportedOptions(tmplID)
+			warnUnsupported := func(flag string) {
+				env.notice("[yellow]주의:[/yellow] %s 템플릿은 %s를 지원하지 않습니다. 옵션이 무시되었습니다.", tmplID, flag)
 			}
-			if grpcFlag && !generator.GRPCSupported(tmplID) {
-				env.notice("[yellow]주의:[/yellow] %s 템플릿은 --grpc를 지원하지 않습니다. 옵션이 무시되었습니다.", tmplID)
+			if sqlite && !support.SQLite {
+				warnUnsupported("--sqlite")
+			}
+			if grpcFlag && !support.GRPC {
+				warnUnsupported("--grpc")
+			}
+			if license != "" && !support.License {
+				warnUnsupported("--license")
+			}
+			if ci && !support.CI {
+				warnUnsupported("--ci")
+			}
+			if llm && !support.LLM {
+				warnUnsupported("--llm")
+			}
+			if cmd.FlagsChanged("wcppcli") && !support.Wcppcli {
+				warnUnsupported("--wcppcli")
+			}
+			if cmd.FlagsChanged("cpp-standard") && !support.CPPStandard {
+				warnUnsupported("--cpp-standard")
+			}
+			if cmd.FlagsChanged("pkg-manager") && !support.PkgManager {
+				warnUnsupported("--pkg-manager")
 			}
 
 			if dryRun {
@@ -125,7 +181,7 @@ func NewCmd(env *Env) *wcli.Command {
 				if err != nil {
 					return err
 				}
-				return renderDryRun(env, resolvedFormat, projectName, resolved, files)
+				return renderDryRun(env, resolvedFormat, projectName, resolved, files, opts, support)
 			}
 
 			proceed, err := confirmOverwrite(env, resolved.TargetPath, force)
@@ -210,17 +266,36 @@ func postGenerateHints(resolved generator.Resolved) []string {
 }
 
 // renderDryRun dry-run 결과를 지정한 형식으로 출력한다.
-func renderDryRun(env *Env, format, projectName string, resolved generator.Resolved, files []string) error {
+func renderDryRun(env *Env, format, projectName string, resolved generator.Resolved, files []string, opts generator.Options, support generator.OptionSupport) error {
 	tmplID := resolved.Lang + "/" + resolved.Template
 	switch format {
 	case FormatJSON:
-		return writeJSON(env.Stdout, dryRunResult{
-			Project:  projectName,
-			Lang:     resolved.Lang,
-			Template: resolved.Template,
-			Module:   resolved.ModuleName,
-			Files:    files,
-		})
+		result := dryRunResult{
+			Project:     projectName,
+			Lang:        resolved.Lang,
+			Template:    resolved.Template,
+			Module:      resolved.ModuleName,
+			SQLite:      opts.SQLite,
+			Description: opts.Description,
+			PackageName: opts.PackageName,
+			Files:       files,
+		}
+		if support.GRPC {
+			result.GRPC = opts.GRPC
+		}
+		if support.License {
+			result.License = opts.License
+		}
+		if support.CI {
+			result.CI = opts.CI
+		}
+		if support.CPPStandard {
+			result.CPPStandard = opts.CPPStandard
+		}
+		if support.PkgManager {
+			result.PkgManager = opts.PkgManager
+		}
+		return writeJSON(env.Stdout, result)
 	case FormatPlain:
 		env.progress("[cyan]생성될 파일:[/cyan] %s (템플릿: %s)", projectName, tmplID)
 		for _, f := range files {

@@ -69,17 +69,8 @@ func configPathCmd(env *Env) *wcli.Command {
 func configShowCmd(env *Env) *wcli.Command {
 	var format string
 	cmd := &wcli.Command{Use: "show", Short: "병합된 설정을 출력합니다", Run: func(ctx *wcli.Context) error {
-		path, err := configPath(env)
+		cfg, err := loadConfig(env)
 		if err != nil {
-			return err
-		}
-		cfg, err := config.Load(path)
-		if err != nil {
-			return err
-		}
-		config.ApplyEnvWithWarn(&cfg, env.notice)
-		config.Normalize(&cfg)
-		if err := config.Validate(cfg); err != nil {
 			return err
 		}
 		cfg = config.MaskSecrets(cfg)
@@ -151,13 +142,7 @@ func configValidateCmd(env *Env) *wcli.Command {
 		if err != nil {
 			return err
 		}
-		cfg, err := config.Load(path)
-		if err != nil {
-			return err
-		}
-		config.ApplyEnvWithWarn(&cfg, env.notice)
-		config.Normalize(&cfg)
-		if err := config.Validate(cfg); err != nil {
+		if _, err := loadConfig(env); err != nil {
 			return err
 		}
 		env.progress("설정 파일이 유효합니다: %s", path)

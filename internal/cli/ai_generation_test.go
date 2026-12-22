@@ -27,7 +27,7 @@ func TestAICmd_GeneratesProjectFromPlan(t *testing.T) {
 		t.Fatalf("save config failed: %v", err)
 	}
 
-	te := newTestEnv()
+	te := newTestEnv(t)
 	te.Env.ConfigPath = path
 	te.Env.Yes = true
 	te.Env.ConfigPath = path

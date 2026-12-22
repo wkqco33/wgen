@@ -23,6 +23,19 @@ type Plan struct {
 	Summary     string `json:"summary" yaml:"summary"`
 }
 
+// PlanError는 provider 응답이 계획 계약(파싱·템플릿·옵션 검증)을 위반한 오류다.
+// CLI는 이를 사용자 입력 오류로 분류하고 provider 장애와 구분한다.
+type PlanError struct {
+	Err error
+}
+
+func (e *PlanError) Error() string { return e.Err.Error() }
+func (e *PlanError) Unwrap() error { return e.Err }
+
+func planErrorf(format string, a ...any) error {
+	return &PlanError{Err: fmt.Errorf(format, a...)}
+}
+
 // NormalizePlan 템플릿 식별자를 "<lang>/<name>" ID로 정규화하고 언어를 확정한다.
 // 언어가 없는 이름이 여러 언어에 걸쳐 있으면 오류를 반환한다.
 func NormalizePlan(plan Plan) (Plan, error) {

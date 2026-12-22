@@ -6,7 +6,7 @@ import (
 )
 
 func TestListCmd_ReportsSupportedOptions(t *testing.T) {
-	te := newTestEnv()
+	te := newTestEnv(t)
 	if err := te.run(t, listSub, "list", "--format", "json"); err != nil {
 		t.Fatalf("list failed: %v", err)
 	}

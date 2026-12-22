@@ -24,6 +24,8 @@ type Overrides struct {
 	ProjectName string
 	ModuleName  string
 	Lang        string
+	SQLite      bool
+	GRPC        bool
 }
 
 func NewPlanner(client CompletionClient, model string) *Planner {
@@ -42,7 +44,7 @@ func (p *Planner) PlanWithOverrides(ctx context.Context, request string, overrid
 
 func (p *Planner) plan(ctx context.Context, request string, overrides Overrides) (Plan, error) {
 	if strings.TrimSpace(request) == "" {
-		return Plan{}, fmt.Errorf("AI 요청이 비어 있습니다")
+		return Plan{}, planErrorf("AI 요청이 비어 있습니다")
 	}
 	response, err := p.client.Complete(ctx, llm.ChatRequest{
 		Model: p.model,
@@ -70,7 +72,7 @@ func (p *Planner) plan(ctx context.Context, request string, overrides Overrides)
 	var plan Plan
 	content := normalizeJSONContent(response.Choices[0].Message.Content)
 	if err := json.Unmarshal([]byte(content), &plan); err != nil {
-		return Plan{}, fmt.Errorf("AI 계획 JSON 파싱 실패: %w", err)
+		return Plan{}, &PlanError{Err: fmt.Errorf("AI 계획 JSON 파싱 실패: %w", err)}
 	}
 	if overrides.ProjectName != "" {
 		plan.ProjectName = overrides.ProjectName
@@ -81,9 +83,15 @@ func (p *Planner) plan(ctx context.Context, request string, overrides Overrides)
 	if overrides.Lang != "" {
 		plan.Lang = overrides.Lang
 	}
+	if overrides.SQLite {
+		plan.SQLite = true
+	}
+	if overrides.GRPC {
+		plan.GRPC = true
+	}
 	normalized, err := NormalizePlan(plan)
 	if err != nil {
-		return Plan{}, fmt.Errorf("AI 계획 검증 실패: %w", err)
+		return Plan{}, &PlanError{Err: fmt.Errorf("AI 계획 검증 실패: %w", err)}
 	}
 	plan = normalized
 	// Match `wgen new`: when the caller supplies only a project name,
@@ -92,7 +100,7 @@ func (p *Planner) plan(ctx context.Context, request string, overrides Overrides)
 		plan.ModuleName = plan.ProjectName
 	}
 	if err := ValidatePlan(plan); err != nil {
-		return Plan{}, fmt.Errorf("AI 계획 검증 실패: %w", err)
+		return Plan{}, &PlanError{Err: fmt.Errorf("AI 계획 검증 실패: %w", err)}
 	}
 	return plan, nil
 }

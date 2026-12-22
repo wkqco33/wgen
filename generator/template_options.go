@@ -16,31 +16,33 @@ type OptionSupport struct {
 	PkgManager  bool `json:"pkg_manager"`
 }
 
+// optionSupportByTemplate 템플릿 ID별 옵션 지원 메타데이터.
+// 카탈로그에 템플릿을 추가하면 여기에도 반드시 항목을 추가해야 한다(계약 테스트로 강제).
+var optionSupportByTemplate = map[string]OptionSupport{
+	"go/minimal":      {SQLite: true},
+	"go/full":         {SQLite: true},
+	"go/gin":          {SQLite: true},
+	"go/fiber":        {SQLite: true},
+	"go/echo":         {SQLite: true},
+	"go/fyne":         {},
+	"go/library":      {},
+	"py/cli":          {SQLite: true, GRPC: true},
+	"py/gui":          {SQLite: true, GRPC: true},
+	"py/server":       {SQLite: true, GRPC: true},
+	"cpp/cli":         {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/gui-qt":      {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/gui-sdl2":    {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/gui-imgui":   {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/gui-package": {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/gui-minimal": {License: true, CI: true, LLM: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"cpp/library":     {License: true, CI: true, Wcppcli: true, CPPStandard: true, PkgManager: true},
+	"rs/cli":          {License: true, CI: true},
+	"rs/library":      {License: true, CI: true},
+}
+
 // SupportedOptions 템플릿 ID가 반영하는 옵션을 반환한다.
 func SupportedOptions(tmplID string) OptionSupport {
-	meta, ok := templateCatalogByID[tmplID]
-	if !ok {
-		return OptionSupport{}
-	}
-	switch meta.Lang {
-	case LangGo:
-		return OptionSupport{SQLite: SQLiteSupported(tmplID)}
-	case LangPy:
-		return OptionSupport{SQLite: SQLiteSupported(tmplID), GRPC: GRPCSupported(tmplID)}
-	case LangCPP:
-		return OptionSupport{
-			License:     true,
-			CI:          true,
-			LLM:         meta.Name != "library",
-			Wcppcli:     true,
-			CPPStandard: true,
-			PkgManager:  true,
-		}
-	case LangRust:
-		return OptionSupport{License: true, CI: true}
-	default:
-		return OptionSupport{}
-	}
+	return optionSupportByTemplate[tmplID]
 }
 
 // ResolveTemplate 언어와 템플릿 식별자를 정규화한다.

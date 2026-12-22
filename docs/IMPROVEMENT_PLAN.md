@@ -425,3 +425,23 @@ CI에 커버리지 임계값(예: total ≥ 85%, `main`·`cmd`·`generator` 각�
 
 - AI provider별 스트리밍 응답·토큰 사용량 표시
 - `ai` 계획을 파일로 저장/재사용하는 `--plan` 옵션
+
+---
+
+## 10. 2차 개선 (2026-12-22)
+
+P0 동작 결손과 P1 구조·중복 정리를 완료했다.
+
+| 항목 | 결과 |
+| --- | --- |
+| P0-1 `generation.*` 설정 반영 | `wgen new`가 `default_template`·`default_output`·`git`·`confirm`을 사용하고, 플래그가 설정보다 우선한다. `--lang`과 기본 템플릿 언어가 다르면 해당 언어 기본 템플릿으로 폴백한다. 테스트 환경은 임시 `ConfigPath`로 격리 |
+| P0-2 `ai` 오류 분류 | `ai.PlanError`를 추가해 계획 파싱·검증 실패는 종료 코드 2, provider 통신 실패는 종료 코드 4로 분리 |
+| P1-1 `generator.go` 분할 | 813줄을 `types.go`·`catalog.go`·`resolve.go`·`generate.go`·`render.go`·`profile.go`로 분리 |
+| P1-2 옵션 메타데이터 단일화 | `optionSupportByTemplate` 명시 맵 + 카탈로그 계약 테스트, `new`의 모든 미지원 옵션 경고 |
+| P1-3 설정 로딩·override 정리 | `loadConfig`/`loadConfigWith` 통합, `ai.Overrides`에 `SQLite`·`GRPC` 추가로 이중 검증 제거, 결과·dry-run JSON에 옵션 표시 |
+| P1-4 테스트 분할 | `cli_test.go`를 `new_test.go`·`list_test.go`와 공용 헬퍼로 분리 |
+| P2-3·P2-4 | `WTEMP_CONFIG` deprecated 경고, list 옵션 필드·종료 코드 문서 드리프트 테스트 |
+
+### 검증
+
+`gofmt`, `go mod verify`, `go vet ./...`, `task test`, `task test-race`, `task coverage-check`, `task lint`, `task smoke`.

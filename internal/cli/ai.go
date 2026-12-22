@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -47,23 +48,15 @@ func AICmd(env *Env) *wcli.Command {
 			if err != nil {
 				return err
 			}
-			path, err := config.ResolvePath(env.ConfigPath)
+			cfg, err := loadConfigWith(env, func(cfg *config.Config) {
+				if provider != "" {
+					cfg.AI.Provider = provider
+				}
+				if model != "" {
+					cfg.AI.Model = model
+				}
+			})
 			if err != nil {
-				return err
-			}
-			cfg, err := config.Load(path)
-			if err != nil {
-				return err
-			}
-			config.ApplyEnvWithWarn(&cfg, env.notice)
-			if provider != "" {
-				cfg.AI.Provider = provider
-			}
-			if model != "" {
-				cfg.AI.Model = model
-			}
-			config.Normalize(&cfg)
-			if err := config.Validate(cfg); err != nil {
 				return err
 			}
 			client, err := ai.NewClient(cfg)
@@ -76,18 +69,15 @@ func AICmd(env *Env) *wcli.Command {
 				ProjectName: name,
 				ModuleName:  module,
 				Lang:        lang,
+				SQLite:      sqlite,
+				GRPC:        grpcFlag,
 			})
 			if err != nil {
+				var planErr *ai.PlanError
+				if errors.As(err, &planErr) {
+					return generator.NewUsageError("%s", err.Error())
+				}
 				return &generator.ExternalError{Tool: "AI provider", Err: err}
-			}
-			if sqlite {
-				plan.SQLite = true
-			}
-			if grpcFlag {
-				plan.GRPC = true
-			}
-			if err := ai.ValidatePlan(plan); err != nil {
-				return err
 			}
 
 			outputDir := output
@@ -121,10 +111,20 @@ func AICmd(env *Env) *wcli.Command {
 			}
 			env.progress("[cyan]AI 해석 결과:[/cyan] %s", plan.Summary)
 			env.progress("  프로젝트: %s", plan.ProjectName)
+			env.progress("  언어: %s", plan.Lang)
 			env.progress("  템플릿: %s", plan.Template)
 			env.progress("  모듈: %s", plan.ModuleName)
 			if plan.SQLite {
 				env.progress("  SQLite: 사용")
+			}
+			if plan.GRPC {
+				env.progress("  gRPC: 사용")
+			}
+			if plan.License != "" {
+				env.progress("  라이선스: %s", plan.License)
+			}
+			if plan.CI {
+				env.progress("  CI: 포함")
 			}
 			if dryRun {
 				for _, file := range files {
