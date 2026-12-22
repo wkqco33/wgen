@@ -402,3 +402,26 @@ CI에 커버리지 임계값(예: total ≥ 85%, `main`·`cmd`·`generator` 각�
 | 도움말 고정 문구 한국어화 | wcli v0.2.x 기본 템플릿이 `CommandPath`를 제공하지 않아 커스텀 템플릿을 복제·유지해야 함 → upstream 개선 요청으로 분리 (전체 경로·예시는 `Long`으로 이미 제공) |
 | `--output` 상위 경로 거부 | 프로젝트 이름 검증으로 대상이 CWD/조상이 될 수 없고, 교체는 원자적이며 절대 경로를 고지한다. 거부 플래그는 사용자 요청 시 추가 |
 | CODE_OF_CONDUCT / CODEOWNERS | 선택 항목. 필요해지면 추가 |
+
+---
+
+## 9. 통합 후 잔여 작업 (2026-12-22)
+
+네 언어 통합 이후 `ai`·`list`·`config`에 남아 있던 Go 전용·이전 명명 잔여물을 정리했다.
+
+### 완료
+
+| 항목 | 결과 |
+| --- | --- |
+| S1 `ai` 다국어 정합 | 계획에 `lang` 추가, 템플릿을 `<lang>/<template>` ID로 정규화(`generator.ResolveTemplate`), `module_name` 요구를 Go로 한정, `grpc`·`description`·`package_name`·`license`·`ci`·`cpp_standard`·`pkg_manager` 반영, 지원 옵션 검증(`generator.SupportedOptions`), `ai --lang`·`--grpc`·`--format` 검증, help/README의 Go 한정 문구 제거 |
+| S2 `list`·`config` 정합 | `list --format json`에 템플릿별 지원 옵션 노출, `generation.default_template`이 템플릿 ID·유일 이름을 검증 |
+| S3 환경변수 명명 | `WGEN_*` 우선 적용 + `WTEMP_*` deprecated 경고 폴백, `WGEN_CONFIG` 우선 |
+
+### 검증
+
+`gofmt`, `go vet ./...`, `task test`, `task test-race`, `task coverage-check`.
+
+### 남은 선택 항목
+
+- AI provider별 스트리밍 응답·토큰 사용량 표시
+- `ai` 계획을 파일로 저장/재사용하는 `--plan` 옵션

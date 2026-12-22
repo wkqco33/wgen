@@ -19,21 +19,28 @@ type Planner struct {
 	model  string
 }
 
+// Overrides explicit CLI values applied before validating the model response.
+type Overrides struct {
+	ProjectName string
+	ModuleName  string
+	Lang        string
+}
+
 func NewPlanner(client CompletionClient, model string) *Planner {
 	return &Planner{client: client, model: model}
 }
 
 func (p *Planner) Plan(ctx context.Context, request string) (Plan, error) {
-	return p.plan(ctx, request, "", "")
+	return p.plan(ctx, request, Overrides{})
 }
 
 // PlanWithOverrides applies explicit CLI values before validating the model
 // response. This allows callers to supply values that the model could not infer.
-func (p *Planner) PlanWithOverrides(ctx context.Context, request, projectName, moduleName string) (Plan, error) {
-	return p.plan(ctx, request, projectName, moduleName)
+func (p *Planner) PlanWithOverrides(ctx context.Context, request string, overrides Overrides) (Plan, error) {
+	return p.plan(ctx, request, overrides)
 }
 
-func (p *Planner) plan(ctx context.Context, request, projectName, moduleName string) (Plan, error) {
+func (p *Planner) plan(ctx context.Context, request string, overrides Overrides) (Plan, error) {
 	if strings.TrimSpace(request) == "" {
 		return Plan{}, fmt.Errorf("AI 요청이 비어 있습니다")
 	}
@@ -65,15 +72,23 @@ func (p *Planner) plan(ctx context.Context, request, projectName, moduleName str
 	if err := json.Unmarshal([]byte(content), &plan); err != nil {
 		return Plan{}, fmt.Errorf("AI 계획 JSON 파싱 실패: %w", err)
 	}
-	if projectName != "" {
-		plan.ProjectName = projectName
+	if overrides.ProjectName != "" {
+		plan.ProjectName = overrides.ProjectName
 	}
-	if moduleName != "" {
-		plan.ModuleName = moduleName
+	if overrides.ModuleName != "" {
+		plan.ModuleName = overrides.ModuleName
 	}
+	if overrides.Lang != "" {
+		plan.Lang = overrides.Lang
+	}
+	normalized, err := NormalizePlan(plan)
+	if err != nil {
+		return Plan{}, fmt.Errorf("AI 계획 검증 실패: %w", err)
+	}
+	plan = normalized
 	// Match `wgen new`: when the caller supplies only a project name,
 	// the project name is also the default Go module path.
-	if plan.ModuleName == "" && plan.ProjectName != "" {
+	if plan.Lang == generator.LangGo && plan.ModuleName == "" && plan.ProjectName != "" {
 		plan.ModuleName = plan.ProjectName
 	}
 	if err := ValidatePlan(plan); err != nil {
@@ -84,38 +99,87 @@ func (p *Planner) plan(ctx context.Context, request, projectName, moduleName str
 
 func systemPrompt() string {
 	var b strings.Builder
-	b.WriteString("당신은 wgen Go 프로젝트 템플릿 선택기입니다.\n")
+	b.WriteString("당신은 wgen 프로젝트 템플릿 계획기입니다.\n")
 	b.WriteString("사용자 요청을 기존 템플릿과 옵션으로 변환하고 JSON만 반환하세요.\n")
-	b.WriteString("파일 내용, 쉘 명령, 임의 의존성은 생성하지 마세요.\n\n")
+	b.WriteString("파일 내용, 셸 명령, 임의 의존성은 생성하지 마세요.\n")
+	b.WriteString("template에는 아래 템플릿 ID(<lang>/<name>) 중 하나를, lang에는 해당 언어를 쓰세요.\n")
+	b.WriteString("module_name은 go 템플릿에서만 필요하며 다른 언어에서는 빈 문자열로 두세요.\n\n")
 	b.WriteString("사용 가능한 템플릿:\n")
 	for _, meta := range generator.Templates() {
-		fmt.Fprintf(&b, "- %s: %s\n", meta.Name, meta.Desc)
+		fmt.Fprintf(&b, "- %s: %s (지원 옵션: %s)\n", meta.ID(), meta.Desc, supportedOptionNames(meta.ID()))
 	}
 	return b.String()
 }
 
+func supportedOptionNames(tmplID string) string {
+	support := generator.SupportedOptions(tmplID)
+	names := make([]string, 0, 8)
+	for _, entry := range []struct {
+		name string
+		on   bool
+	}{
+		{"sqlite", support.SQLite},
+		{"grpc", support.GRPC},
+		{"license", support.License},
+		{"ci", support.CI},
+		{"llm", support.LLM},
+		{"wcppcli", support.Wcppcli},
+		{"cpp-standard", support.CPPStandard},
+		{"pkg-manager", support.PkgManager},
+	} {
+		if entry.on {
+			names = append(names, entry.name)
+		}
+	}
+	if len(names) == 0 {
+		return "없음"
+	}
+	return strings.Join(names, ", ")
+}
+
 func planSchema() map[string]any {
-	return map[string]any{
-		"type": "object",
-		"properties": map[string]any{
-			"project_name": map[string]any{"type": "string"},
-			"module_name":  map[string]any{"type": "string"},
-			"template":     map[string]any{"type": "string", "enum": templateNames()},
-			"sqlite":       map[string]any{"type": "boolean"},
-			"summary":      map[string]any{"type": "string"},
+	props := map[string]any{
+		"project_name": map[string]any{"type": "string"},
+		"module_name": map[string]any{
+			"type":        "string",
+			"description": "Go module path; required for go templates and empty for other languages",
 		},
-		"required":             []string{"project_name", "module_name", "template", "sqlite", "summary"},
+		"lang": map[string]any{"type": "string", "enum": generator.Languages()},
+		"template": map[string]any{
+			"type":        "string",
+			"enum":        templateIDs(),
+			"description": "Template ID in <lang>/<name> form",
+		},
+		"sqlite":       map[string]any{"type": "boolean"},
+		"grpc":         map[string]any{"type": "boolean"},
+		"description":  map[string]any{"type": "string"},
+		"package_name": map[string]any{"type": "string", "description": "Python package name"},
+		"license":      map[string]any{"type": "string", "description": "mit, apache-2.0, or empty"},
+		"ci":           map[string]any{"type": "boolean"},
+		"cpp_standard": map[string]any{"type": "string", "description": "17, 20, 23, or empty"},
+		"pkg_manager":  map[string]any{"type": "string", "description": "vcpkg, conan, none, or empty"},
+		"summary":      map[string]any{"type": "string"},
+	}
+	required := []string{
+		"project_name", "module_name", "lang", "template", "sqlite", "grpc",
+		"description", "package_name", "license", "ci", "cpp_standard",
+		"pkg_manager", "summary",
+	}
+	return map[string]any{
+		"type":                 "object",
+		"properties":           props,
+		"required":             required,
 		"additionalProperties": false,
 	}
 }
 
-func templateNames() []string {
+func templateIDs() []string {
 	metas := generator.Templates()
-	names := make([]string, 0, len(metas))
+	ids := make([]string, 0, len(metas))
 	for _, meta := range metas {
-		names = append(names, meta.Name)
+		ids = append(ids, meta.ID())
 	}
-	return names
+	return ids
 }
 
 func floatPtr(v float64) *float64 { return &v }

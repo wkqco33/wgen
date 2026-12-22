@@ -89,7 +89,7 @@ func TestAICmd_DryRunUsesConfiguredProvider(t *testing.T) {
 	if err := te.run(t, AICmd, "ai", "Gin API", "--dry-run", "--format", "json"); err != nil {
 		t.Fatalf("ai dry-run failed: %v\nstderr=%s", err, te.Stderr.String())
 	}
-	if !strings.Contains(te.Stdout.String(), `"template":"gin"`) || !strings.Contains(te.Stdout.String(), "main.go") {
+	if !strings.Contains(te.Stdout.String(), `"template":"go/gin"`) || !strings.Contains(te.Stdout.String(), `"lang":"go"`) || !strings.Contains(te.Stdout.String(), "main.go") {
 		t.Fatalf("unexpected AI result: %s", te.Stdout.String())
 	}
 }

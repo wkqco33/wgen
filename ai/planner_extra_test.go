@@ -16,14 +16,14 @@ func TestPlanner_ParsesMarkdownJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected fenced JSON to parse: %v", err)
 	}
-	if plan.Template != "full" {
-		t.Fatalf("expected full template, got %q", plan.Template)
+	if plan.Template != "go/full" || plan.Lang != "go" {
+		t.Fatalf("expected normalized go/full template, got %q (lang %q)", plan.Template, plan.Lang)
 	}
 }
 
 func TestPlanner_ExplicitOverridesFillMissingNames(t *testing.T) {
 	client := &fakeClient{response: &llm.ChatResponse{Choices: []llm.Choice{{Message: llm.Message{Content: `{"project_name":"","module_name":"","template":"full","sqlite":false,"summary":"CLI app"}`}}}}}
-	plan, err := NewPlanner(client, "model").PlanWithOverrides(context.Background(), "CLI app", "testcli", "github.com/example/testcli")
+	plan, err := NewPlanner(client, "model").PlanWithOverrides(context.Background(), "CLI app", Overrides{ProjectName: "testcli", ModuleName: "github.com/example/testcli"})
 	if err != nil {
 		t.Fatalf("expected overrides to complete plan: %v", err)
 	}
@@ -32,7 +32,7 @@ func TestPlanner_ExplicitOverridesFillMissingNames(t *testing.T) {
 	}
 
 	client.response.Choices[0].Message.Content = `{"project_name":"","module_name":"","template":"full","sqlite":false,"summary":"CLI app"}`
-	plan, err = NewPlanner(client, "model").PlanWithOverrides(context.Background(), "CLI app", "my-tool", "")
+	plan, err = NewPlanner(client, "model").PlanWithOverrides(context.Background(), "CLI app", Overrides{ProjectName: "my-tool"})
 	if err != nil {
 		t.Fatalf("expected project name to provide module default: %v", err)
 	}

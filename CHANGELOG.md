@@ -6,6 +6,24 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `wgen ai`가 통합 이후 템플릿에서 Go 전용 가정으로 동작하던 문제.
+  - 계획 스키마가 `lang`을 포함하고 템플릿을 `<lang>/<template>` ID로 열거해
+    `cli`·`library` 같은 중복 이름이 생성 단계에서 실패하던 경로를 제거했다.
+  - `module_name` 요구를 Go 템플릿으로 한정하고, Python·C++·Rust 계획을 생성까지 지원한다.
+  - 계획에 `grpc`, `description`, `package_name`, `license`, `ci`, `cpp_standard`, `pkg_manager`를
+    반영하고 템플릿별 지원 옵션(`generator.SupportedOptions`)으로 검증한다.
+  - `wgen ai`에 `--lang`, `--grpc` 덮어쓰기와 `--format` 값 검증을 추가했다.
+
+### Added
+
+- `generator.ResolveTemplate`·`generator.SupportedOptions`로 템플릿 ID 해석과 옵션 지원 메타데이터를 제공한다.
+- `wgen list --format json`이 템플릿별 지원 옵션(`license`, `ci`, `llm`, `wcppcli`,
+  `cpp_standard`, `pkg_manager`)을 출력한다.
+- `generation.default_template`이 `<lang>/<template>` ID와 유일한 템플릿 이름을 검증한다.
+- 환경변수 `WGEN_*` 접두사를 추가하고 기존 `WTEMP_*`는 deprecated 경고와 함께 유지한다.
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixed

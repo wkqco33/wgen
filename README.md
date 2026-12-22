@@ -69,7 +69,7 @@ task help
 | --- | --- |
 | `wgen new` | 프로젝트 생성 |
 | `wgen list` | 템플릿 목록 출력 (`--lang`, `--format`) |
-| `wgen ai` | 자연어 요청으로 Go 템플릿 생성 계획 수립·생성 |
+| `wgen ai` | 자연어 요청으로 템플릿 생성 계획 수립·생성 (go, py, cpp, rs) |
 | `wgen config` | 설정 파일 관리 (`init` · `path` · `show` · `set` · `unset` · `validate`) |
 | `wgen completion` | 셸 자동 완성 스크립트 생성 (`bash` · `zsh` · `fish` · `powershell`) |
 
@@ -127,10 +127,10 @@ wgen completion bash
 
 | 플래그 | 단축 | 대상 | 설명 |
 | --- | --- | --- | --- |
-| `--lang` | | `new`, `list` | 대상 언어 `go` · `py` · `cpp` · `rs` (기본값: `go`) |
+| `--lang` | | `new`, `list`, `ai` | 대상 언어 `go` · `py` · `cpp` · `rs` (기본값: `go`) |
 | `--template` | `-t` | `new` | 템플릿 이름 또는 `<lang>/<template>` (기본값: 언어별 기본값) |
 | `--sqlite` | | `new`, `ai` | SQLite 지원 추가 (go, py) |
-| `--grpc` | | `new` | gRPC 지원 추가 (py) |
+| `--grpc` | | `new`, `ai` | gRPC 지원 추가 (py) |
 | `--package` | | `new` | Python 패키지 이름 (기본값: 프로젝트 이름에서 파생) |
 | `--description` | | `new` | 프로젝트 설명 |
 | `--author` | | `new` | 저작자 (기본값: `git config user.name`) |
@@ -149,7 +149,7 @@ wgen completion bash
 | `--output` | `-o` | `new`, `ai` | 생성 위치 (기본값: 현재 디렉토리) |
 | `--dry-run` | `-n` | `new`, `ai` | 생성 없이 파일 목록·계획만 출력 |
 | `--git` | | `new`, `ai` | 생성 후 git 저장소 초기화 |
-| `--format` | | `new`, `list`, `ai` | 출력 형식 `table` · `plain` · `json` (`ai`는 `json`만 지원) |
+| `--format` | | `new`, `list`, `ai` | 출력 형식 `table` · `plain` · `json` |
 | `--no-color` | | 전역 | 색상 출력 사용 안 함 (`NO_COLOR` 환경변수도 동일) |
 | `--no-input` | | 전역 | 대화형 입력 금지 (프롬프트가 필요하면 종료 코드 5로 실패) |
 | `--quiet` | `-q` | 전역 | 진행 메시지 억제 (결과·오류는 유지) |
@@ -239,10 +239,16 @@ wgen config set ai.provider ollama
 ```
 
 설정 파일은 YAML 형식이며 기본 경로는 운영체제별 사용자 설정 디렉터리의
-`wgen/config.yaml`입니다. `--config` 또는 `WTEMP_CONFIG`로 경로를 바꿀 수 있습니다.
+`wgen/config.yaml`입니다. `--config` 또는 `WGEN_CONFIG`로 경로를 바꿀 수 있습니다.
+`WTEMP_CONFIG`는 deprecated 별칭으로 계속 지원합니다.
 
 지원 provider는 `ollama`, `openai`, `openai-compatible`, `azure`입니다.
 API 키를 사용하는 provider의 키는 `config show`에서 마스킹됩니다.
+환경변수는 `WGEN_AI_PROVIDER`, `WGEN_AI_MODEL`, `WGEN_AI_BASE_URL`, `WGEN_AI_TIMEOUT`,
+`WGEN_AI_MAX_RETRIES`, `WGEN_AI_ENDPOINT`, `WGEN_AI_API_VERSION`, `WGEN_AI_API_KEY`로
+설정 파일을 덮어쓸 수 있습니다. 기존 `WTEMP_*` 이름은 deprecated 경고와 함께 계속 동작합니다.
+`generation.default_template`에는 `go/full` 같은 템플릿 ID나 유일한 이름(`full`, `minimal` 등)을
+지정할 수 있고, 언어를 생략한 이름은 기존 기본값인 `go` 템플릿으로 해석됩니다.
 
 ```bash
 wgen config set ai.provider openai
@@ -251,10 +257,24 @@ wgen config set ai.api_key "$OPENAI_API_KEY"
 wgen ai "작은 Go CLI 도구" --dry-run
 ```
 
+`wgen list --format json`은 템플릿별 지원 옵션(`sqlite`, `grpc`, `license`, `ci`, `llm`,
+`wcppcli`, `cpp_standard`, `pkg_manager`)을 함께 출력합니다.
+
 `wgen ai`는 자연어 요청을 기존 템플릿 선택 계획으로 변환하고, 실제 파일 생성은
-기존 generator의 검증 및 원자적 생성 경로를 사용합니다. 현재 계획 대상은 Go 템플릿으로 한정된다.
-`--name`, `--module`, `--provider`, `--model`, `--output`, `--sqlite`, `--dry-run`, `--git`,
-`--format json`으로 계획과 생성을 덮어쓸 수 있다.
+generator의 검증 및 원자적 생성 경로를 사용합니다. 계획의 템플릿은 `go/gin`,
+`py/server`, `cpp/cli`, `rs/cli` 같은 정규화된 `<lang>/<template>` ID로 기록됩니다.
+Go 템플릿은 `module_name`이 필요하고, 다른 언어는 비워 둘 수 있습니다.
+
+```bash
+wgen ai "FastAPI 서버"
+wgen ai "Python CLI" --lang py --grpc
+wgen ai "Qt GUI 앱" --lang cpp --license mit --ci
+wgen ai "Rust 라이브러리" --lang rs -t library
+```
+
+`--name`, `--module`, `--lang`, `--provider`, `--model`, `--output`, `--sqlite`, `--grpc`,
+`--dry-run`, `--git`, `--format json`으로 계획과 생성을 덮어쓸 수 있습니다.
+지원하지 않는 옵션을 계획에 넣으면 생성 전에 검증 오류로 거부됩니다.
 
 ## `--sqlite`·`--grpc` 옵션
 

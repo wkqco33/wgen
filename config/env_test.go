@@ -1,6 +1,11 @@
 package config
 
-import "testing"
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+)
 
 func TestApplyEnv_OverridesProviderAndModel(t *testing.T) {
 	t.Setenv("WTEMP_AI_PROVIDER", "openai")
@@ -26,5 +31,53 @@ func TestApplyEnv_AzureKey(t *testing.T) {
 	ApplyEnv(&cfg)
 	if cfg.AI.APIKey != "azure-secret" {
 		t.Fatalf("expected Azure key, got %q", cfg.AI.APIKey)
+	}
+}
+
+func TestApplyEnv_WGENPrefixTakesPrecedence(t *testing.T) {
+	t.Setenv("WGEN_AI_PROVIDER", "openai")
+	t.Setenv("WGEN_AI_MODEL", "new-model")
+	t.Setenv("WTEMP_AI_PROVIDER", "azure")
+	t.Setenv("WTEMP_AI_MODEL", "old-model")
+	cfg := Defaults()
+	ApplyEnv(&cfg)
+	if cfg.AI.Provider != "openai" || cfg.AI.Model != "new-model" {
+		t.Fatalf("expected WGEN_* values to win, got %+v", cfg.AI)
+	}
+}
+
+func TestApplyEnvWithWarn_ReportsDeprecatedVariables(t *testing.T) {
+	t.Setenv("WTEMP_AI_MODEL", "old-model")
+	cfg := Defaults()
+	var warnings []string
+	ApplyEnvWithWarn(&cfg, func(format string, a ...any) {
+		warnings = append(warnings, fmt.Sprintf(format, a...))
+	})
+	if cfg.AI.Model != "old-model" {
+		t.Fatalf("expected deprecated WTEMP_AI_MODEL to apply, got %q", cfg.AI.Model)
+	}
+	joined := strings.Join(warnings, "\n")
+	if !strings.Contains(joined, "WTEMP_AI_MODEL") || !strings.Contains(joined, "WGEN_AI_MODEL") {
+		t.Fatalf("expected deprecation warning naming both variables, got %q", joined)
+	}
+}
+
+func TestResolvePath_PrefersWGENConfig(t *testing.T) {
+	wgenPath := filepath.Join(t.TempDir(), "wgen.yaml")
+	t.Setenv("WGEN_CONFIG", wgenPath)
+	t.Setenv("WTEMP_CONFIG", filepath.Join(t.TempDir(), "wtemp.yaml"))
+	got, err := ResolvePath("")
+	if err != nil || got != wgenPath {
+		t.Fatalf("expected %q, got %q (err=%v)", wgenPath, got, err)
+	}
+}
+
+func TestResolvePath_FallsBackToWTEMPConfig(t *testing.T) {
+	wtempPath := filepath.Join(t.TempDir(), "wtemp.yaml")
+	t.Setenv("WGEN_CONFIG", "")
+	t.Setenv("WTEMP_CONFIG", wtempPath)
+	got, err := ResolvePath("")
+	if err != nil || got != wtempPath {
+		t.Fatalf("expected %q, got %q (err=%v)", wtempPath, got, err)
 	}
 }

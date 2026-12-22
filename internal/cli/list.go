@@ -11,12 +11,18 @@ import (
 
 // TemplateInfo list 출력용 템플릿 정보
 type TemplateInfo struct {
-	ID     string `json:"id"`
-	Lang   string `json:"lang"`
-	Name   string `json:"name"`
-	Desc   string `json:"desc"`
-	SQLite bool   `json:"sqlite"`
-	GRPC   bool   `json:"grpc"`
+	ID          string `json:"id"`
+	Lang        string `json:"lang"`
+	Name        string `json:"name"`
+	Desc        string `json:"desc"`
+	SQLite      bool   `json:"sqlite"`
+	GRPC        bool   `json:"grpc"`
+	License     bool   `json:"license"`
+	CI          bool   `json:"ci"`
+	LLM         bool   `json:"llm"`
+	Wcppcli     bool   `json:"wcppcli"`
+	CPPStandard bool   `json:"cpp_standard"`
+	PkgManager  bool   `json:"pkg_manager"`
 }
 
 type templateList struct {
@@ -64,13 +70,20 @@ func ListCmd(env *Env) *wcli.Command {
 
 			infos := make([]TemplateInfo, 0, len(metas))
 			for _, t := range metas {
+				support := generator.SupportedOptions(t.ID())
 				infos = append(infos, TemplateInfo{
-					ID:     t.ID(),
-					Lang:   t.Lang,
-					Name:   t.Name,
-					Desc:   t.Desc,
-					SQLite: generator.SQLiteSupported(t.ID()),
-					GRPC:   generator.GRPCSupported(t.ID()),
+					ID:          t.ID(),
+					Lang:        t.Lang,
+					Name:        t.Name,
+					Desc:        t.Desc,
+					SQLite:      support.SQLite,
+					GRPC:        support.GRPC,
+					License:     support.License,
+					CI:          support.CI,
+					LLM:         support.LLM,
+					Wcppcli:     support.Wcppcli,
+					CPPStandard: support.CPPStandard,
+					PkgManager:  support.PkgManager,
 				})
 			}
 

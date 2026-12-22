@@ -57,7 +57,7 @@ func TestPlanner_ParsesStructuredResponse(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Plan failed: %v", err)
 	}
-	if plan.Template != "gin" || !plan.SQLite || plan.ProjectName != "todo-api" {
+	if plan.Template != "go/gin" || plan.Lang != "go" || !plan.SQLite || plan.ProjectName != "todo-api" {
 		t.Fatalf("unexpected plan: %+v", plan)
 	}
 	if len(client.request.Messages) != 2 {

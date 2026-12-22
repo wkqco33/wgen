@@ -11,16 +11,19 @@ import (
 )
 
 const aiLong = `자연어 요청을 기존 wgen 템플릿 생성 계획으로 변환합니다.
-현재 계획 대상은 Go 템플릿으로 한정된다.
+Go·Python·C++·Rust 템플릿과 옵션을 계획에 반영합니다.
 
 사용법:
   wgen ai <request> [flags]
 
 예시:
   wgen ai "Gin 기반의 SQLite TODO REST API"
+  wgen ai "FastAPI 서버" --lang py --grpc
+  wgen ai "Qt GUI 앱" --lang cpp --license mit --ci
   wgen ai "작은 Go CLI 도구" --name my-tool --dry-run
   wgen ai "Gin REST API" --provider openai --model gpt-4o-mini --format json
 
+템플릿은 go/full, py/server, cpp/cli, rs/cli 같은 "<lang>/<template>" ID로 계획됩니다.
 AI는 계획만 만들고 실제 파일 생성은 검증된 wgen generator가 수행합니다.
 
 문서: https://github.com/wkqco33/wgen`
@@ -32,13 +35,17 @@ type aiResult struct {
 }
 
 func AICmd(env *Env) *wcli.Command {
-	var name, module, provider, model, output, format string
-	var sqlite, dryRun, git bool
+	var name, module, lang, provider, model, output, format string
+	var sqlite, grpcFlag, dryRun, git bool
 	cmd := &wcli.Command{
 		Use: "ai <request>", Short: "AI로 프로젝트 생성 계획을 만듭니다", Long: aiLong,
 		Run: func(ctx *wcli.Context) error {
 			if len(ctx.Args) != 1 || strings.TrimSpace(ctx.Args[0]) == "" {
 				return generator.NewUsageError("AI 요청을 입력하세요.\n사용법: wgen ai \"<request>\"")
+			}
+			resolvedFormat, err := resolveFormat(format, isTerminal(env.Stdout))
+			if err != nil {
+				return err
 			}
 			path, err := config.ResolvePath(env.ConfigPath)
 			if err != nil {
@@ -48,7 +55,7 @@ func AICmd(env *Env) *wcli.Command {
 			if err != nil {
 				return err
 			}
-			config.ApplyEnv(&cfg)
+			config.ApplyEnvWithWarn(&cfg, env.notice)
 			if provider != "" {
 				cfg.AI.Provider = provider
 			}
@@ -65,12 +72,19 @@ func AICmd(env *Env) *wcli.Command {
 			}
 			planner := ai.NewPlanner(client, cfg.AI.Model)
 			env.progress("[cyan]AI 요청 중...[/cyan]")
-			plan, err := planner.PlanWithOverrides(ctx, ctx.Args[0], name, module)
+			plan, err := planner.PlanWithOverrides(ctx, ctx.Args[0], ai.Overrides{
+				ProjectName: name,
+				ModuleName:  module,
+				Lang:        lang,
+			})
 			if err != nil {
 				return &generator.ExternalError{Tool: "AI provider", Err: err}
 			}
 			if sqlite {
 				plan.SQLite = true
+			}
+			if grpcFlag {
+				plan.GRPC = true
 			}
 			if err := ai.ValidatePlan(plan); err != nil {
 				return err
@@ -80,7 +94,21 @@ func AICmd(env *Env) *wcli.Command {
 			if outputDir == "" {
 				outputDir = cfg.Generation.DefaultOutput
 			}
-			opts := generator.Options{Template: plan.Template, SQLite: plan.SQLite, ModuleName: plan.ModuleName, OutputDir: outputDir, DryRun: dryRun}
+			opts := generator.Options{
+				Lang:        plan.Lang,
+				Template:    plan.Template,
+				SQLite:      plan.SQLite,
+				GRPC:        plan.GRPC,
+				Description: plan.Description,
+				PackageName: plan.PackageName,
+				License:     plan.License,
+				CI:          plan.CI,
+				CPPStandard: plan.CPPStandard,
+				PkgManager:  plan.PkgManager,
+				ModuleName:  plan.ModuleName,
+				OutputDir:   outputDir,
+				DryRun:      dryRun,
+			}
 			var files []string
 			if dryRun {
 				files, err = generator.DryRun(plan.ProjectName, opts)
@@ -88,7 +116,7 @@ func AICmd(env *Env) *wcli.Command {
 					return err
 				}
 			}
-			if format == "json" {
+			if resolvedFormat == FormatJSON {
 				return writeJSON(env.Stdout, aiResult{Request: ctx.Args[0], Plan: plan, Files: files})
 			}
 			env.progress("[cyan]AI 해석 결과:[/cyan] %s", plan.Summary)
@@ -131,12 +159,14 @@ func AICmd(env *Env) *wcli.Command {
 	}
 	cmd.Flags().StringVar(&name, "name", "", "", "프로젝트 이름을 직접 지정합니다")
 	cmd.Flags().StringVar(&module, "module", "", "", "Go 모듈 경로를 직접 지정합니다")
+	cmd.Flags().StringVar(&lang, "lang", "", "", "대상 언어를 덮어쓰기 (go, py, cpp, rs)")
+	cmd.Flags().BoolVar(&grpcFlag, "grpc", "", false, "gRPC 옵션을 추가합니다 (py)")
 	cmd.Flags().StringVar(&provider, "provider", "", "", "AI provider를 덮어씁니다")
 	cmd.Flags().StringVar(&model, "model", "", "", "AI 모델을 덮어씁니다")
 	cmd.Flags().StringVar(&output, "output", "o", "", "생성 위치")
 	cmd.Flags().BoolVar(&sqlite, "sqlite", "", false, "SQLite 옵션을 추가합니다")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", "n", false, "생성 계획만 출력합니다")
 	cmd.Flags().BoolVar(&git, "git", "", false, "생성 후 git 저장소를 초기화합니다")
-	cmd.Flags().StringVar(&format, "format", "", "", "출력 형식 json")
+	cmd.Flags().StringVar(&format, "format", "", "", formatUsage())
 	return cmd
 }

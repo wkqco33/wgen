@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wkqco33/wgen/generator"
 	"gopkg.in/yaml.v3"
 )
 
@@ -125,8 +126,11 @@ func Validate(cfg Config) error {
 	if cfg.AI.MaxRetries < 0 {
 		return fmt.Errorf("ai.max_retries는 0 이상이어야 합니다")
 	}
-	if cfg.Generation.DefaultTemplate == "" {
+	if strings.TrimSpace(cfg.Generation.DefaultTemplate) == "" {
 		return fmt.Errorf("generation.default_template은 비어 있을 수 없습니다")
+	}
+	if _, err := generator.ResolveTemplate("", cfg.Generation.DefaultTemplate); err != nil {
+		return fmt.Errorf("generation.default_template: %w", err)
 	}
 	return nil
 }

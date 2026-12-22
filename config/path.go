@@ -21,6 +21,9 @@ func ResolvePath(override string) (string, error) {
 	if override != "" {
 		return override, nil
 	}
+	if env := os.Getenv("WGEN_CONFIG"); env != "" {
+		return env, nil
+	}
 	if env := os.Getenv("WTEMP_CONFIG"); env != "" {
 		return env, nil
 	}

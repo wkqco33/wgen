@@ -77,7 +77,7 @@ func configShowCmd(env *Env) *wcli.Command {
 		if err != nil {
 			return err
 		}
-		config.ApplyEnv(&cfg)
+		config.ApplyEnvWithWarn(&cfg, env.notice)
 		config.Normalize(&cfg)
 		if err := config.Validate(cfg); err != nil {
 			return err
@@ -155,7 +155,7 @@ func configValidateCmd(env *Env) *wcli.Command {
 		if err != nil {
 			return err
 		}
-		config.ApplyEnv(&cfg)
+		config.ApplyEnvWithWarn(&cfg, env.notice)
 		config.Normalize(&cfg)
 		if err := config.Validate(cfg); err != nil {
 			return err
