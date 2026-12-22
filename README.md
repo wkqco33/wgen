@@ -228,7 +228,7 @@ JSON 항목은 `id`, `lang`, `name`, `desc`, `sqlite`, `grpc`, `license`, `ci`, 
 기본 provider는 로컬 Ollama입니다. 먼저 Ollama가 실행 중이고 모델이 설치되어 있는지 확인하세요.
 
 ```bash
-ollama pull llama3.1
+ollama pull deepseek-v4.1-flash:1214-cloud
 wgen ai "Gin 기반 SQLite TODO REST API"
 ```
 
@@ -238,7 +238,7 @@ AI 설정은 플랫폼별 기본 설정 경로에 저장합니다.
 wgen config init
 wgen config path
 wgen config show
-wgen config set ai.model llama3.1
+wgen config set ai.model deepseek-v4.1-flash:1214-cloud
 wgen config set ai.provider ollama
 ```
 

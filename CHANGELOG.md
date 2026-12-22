@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 기본 Ollama 모델을 `deepseek-v4.1-flash:1214-cloud`로 변경 (기존 `llama3.1`).
+
 ### Fixed
 
 - `wgen new`가 `generation.default_template`·`default_output`·`git`·`confirm` 설정을

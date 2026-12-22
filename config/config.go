@@ -43,7 +43,7 @@ func Defaults() Config {
 		Version: CurrentVersion,
 		AI: AIConfig{
 			Provider:   "ollama",
-			Model:      "llama3.1",
+			Model:      "deepseek-v4.1-flash:1214-cloud",
 			BaseURL:    "http://localhost:11434/v1",
 			Timeout:    "60s",
 			MaxRetries: 2,
