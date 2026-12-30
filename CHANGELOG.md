@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-30
+
 ### Changed
 
 - PyPI `wpycli` 0.3.4 기준으로 Python `cli` 템플릿을 갱신했다.
