@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `wcli`를 v0.4.0으로, Rust 템플릿의 `wrcli`를 0.6으로 업그레이드 (루트 및 모든 템플릿).
+
 ## [0.2.0] - 2026-12-22
 
 ### Changed

@@ -40,7 +40,7 @@ func TestGenerateRs_CoreFilesAndDependencies(t *testing.T) {
 			wantFiles:      []string{"src/main.rs", "tests/cli_test.rs"},
 			reject:         []string{"src/lib.rs", "tests/library_test.rs"},
 			wantWrcli:      true,
-			wantCargoLines: []string{`name = "demo_rs"`, `edition = "2024"`, `wrcli = "0.5"`},
+			wantCargoLines: []string{`name = "demo_rs"`, `edition = "2024"`, `wrcli = "0.6"`},
 		},
 		{
 			template:       "library",
