@@ -36,7 +36,6 @@ This project is **developed with TDD**. Do not write code first and attach tests
 
 - **Feature additions/bug fixes are committed together with tests.** Code changes without tests are not allowed.
 - **Write the test first** and confirm it fails before implementing.
-- `task test` (the full unit suite) must pass before every commit.
 - Core logic in `generator/` (validation, generation, cleanup) **must be protected by tests**.
 
 ---
@@ -57,7 +56,7 @@ task smoke           # go build verification of generated Go templates (-tags=sm
 ```
 
 - **While developing**: keep `task test-watch` running to auto-verify each edit.
-- **Before committing**: confirm `task test` + `task smoke` pass.
+- **Before committing**: run the gates listed in Section 7 (only the conditional ones apply).
 - **Coverage check**: use `task coverage` to review per-package coverage.
 
 ---
@@ -166,41 +165,31 @@ Core logic, so it gets **the highest testing priority**.
 
 ## 7. Commit Rules
 
-- **One logical change = one commit**. Commit tests and implementation together.
-- Commit messages use an English Conventional Commits prefix plus a Korean summary (e.g. `fix(generator): ...`).
-- Pre-commit checklist:
+- **One logical change = one commit**. Commit message format: `CONTRIBUTING.md`.
+- Pre-commit checklist (matches the `ci.yml` gate):
+  - [ ] `task lint` passes (gofmt + go vet)
   - [ ] `task test` passes
+  - [ ] `task test-race` passes
   - [ ] `task coverage-check` passes (total coverage 85% or higher)
-  - [ ] `task smoke` passes (when template logic changed)
-  - [ ] `task lint` reports no warnings (gofmt + go vet)
+  - [ ] `task build` succeeds
+  - [ ] `task smoke` passes (only when template or generation logic changed; CI runs it on every push)
+  - [ ] `go mod verify` passes after dependency changes
   - [ ] `README.md` and `CHANGELOG.md` updated if flags, exit codes, or output formats changed
 
 ---
 
 ## 8. Security and Repository Hygiene
 
-- Never put API keys, tokens, passwords, personal data, or private keys in code, templates, tests, or commits.
+- Never put secrets (API keys, tokens, passwords, private keys) or personal data in code, templates, tests, or commits.
 - Do not commit `.env`, key files, binaries, or release archives. Generated example binaries are not distributed with the source.
 - Keep path validation and atomicity in file delete/overwrite features, and test the related failure paths.
-- After dependency changes, run `go mod verify`, `go vet ./...`, and `task test`.
 - Report security vulnerabilities via the `SECURITY.md` process, not public issues.
 
 ## 9. Documentation and Quality Gates
 
 - When changing user-facing behavior, flags, or the template list, update `README.md` and the relevant template READMEs together.
-- Comments explain only reasons and constraints not visible in the code. Do not add verbose comments that restate the implementation or record the work process. Comments are written in English.
-- Apply `gofmt` to Go code and run the following before committing.
-
-```bash
-gofmt -w .
-go mod verify
-go vet ./...
-task test
-task test-race
-task coverage-check
-```
-
-- `task smoke` must also pass when template or generation logic changes.
+- Comments explain only reasons and constraints not visible in the code. Do not add verbose comments that restate the implementation or record the work process.
+- Run gates through the Task targets in Section 7; `task lint` only reports unformatted files, so fix them with `gofmt -w .` first.
 - Before a release, finalize `CHANGELOG.md`'s `Unreleased` section into a version section.
   Release notes are generated from that section, falling back to the tag message if missing (`CONTRIBUTING.md` release procedure).
 - Releases provide platform archives and SHA-256 checksums matching `ppm.json`'s `bin_name`, and
@@ -232,7 +221,5 @@ task coverage-check
 ## 12. Checklist When Starting Work
 
 1. Check the working tree with `git status`.
-2. Confirm the current tests all pass with `task test` (the Green baseline).
-3. Express the feature/bug as a test first (Red).
-4. Minimal implementation (Green) → refactoring (Refactor).
-5. Run `task test` + `task coverage-check` (+ `task smoke` when needed) and commit after they pass.
+2. Confirm the baseline is green — reuse a `task test` run that already covers the current tree.
+3. Follow the Red → Green → Refactor cycle (Section 2) and commit only after the Section 7 gates pass.
