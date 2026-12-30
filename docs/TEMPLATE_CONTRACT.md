@@ -81,7 +81,7 @@ templates/
 | 언어 | 라이브러리 | 적용 범위 |
 | --- | --- | --- |
 | `go` | `github.com/wkqco33/wcli` v0.4.0 | 모든 CLI/웹/GUI 템플릿 (`library` 제외) |
-| `py` | `wpycli`, `wpyconf`, `wpylog` (PyPI) | `cli`는 `wpycli` 포함, 전 템플릿 `wpyconf`+`wpylog` |
+| `py` | `wpycli` 0.3.4, `wpyconf`, `wpylog` (PyPI) | `cli`는 `wpycli` 포함, 전 템플릿 `wpyconf`+`wpylog` |
 | `cpp` | `wcppcli` (FetchContent) | 모든 템플릿(`Wcppcli=true`), `library`는 테스트에서 사용 |
 | `rs` | `wrcli` (crates.io 0.6) | `cli` 템플릿의 CLI 프레임워크 |
 

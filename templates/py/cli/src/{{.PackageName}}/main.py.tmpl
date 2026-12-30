@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from wpycli import Command, ConfigSettings, LoggingSettings
+from wpycli import Command, CommandContext, ConfigSettings, LoggingSettings
 
 {{if .SQLite}}from .database import initialize_database
 
@@ -56,7 +56,7 @@ def build_root() -> Command:
 {{end}}    return root
 
 
-def run_hello(ctx):
+def run_hello(ctx: CommandContext) -> int:
     target = ctx.args[0] if ctx.args else str(ctx.config.get("app.default_target", "world"))
     if ctx.flags.get("loud"):
         target = target.upper()
@@ -65,22 +65,27 @@ def run_hello(ctx):
         ctx.logger.info("hello command invoked", extra={"target": target})
 
     body = f"{ctx.config.get('app.name', APP_NAME)} says hello to {target}."
-    print(ctx.terminal.message("success", "Hello", body))
-{{if .GRPC}}    print(ctx.terminal.muted("gRPC scaffolding is enabled. Generate stubs with `uv run python tools/generate_grpc.py`."))
+    print(ctx.terminal.message("success", "Hello", body), file=ctx.stdout)
+{{if .GRPC}}    print(
+        ctx.terminal.muted(
+            "gRPC scaffolding is enabled. Generate stubs with `uv run python tools/generate_grpc.py`."
+        ),
+        file=ctx.stdout,
+    )
 {{end}}    return 0
 
 
-def run_config(ctx):
+def run_config(ctx: CommandContext) -> int:
     rendered = json.dumps(ctx.config.as_dict(), indent=2, sort_keys=True)
-    print(ctx.terminal.pretty_json(rendered))
+    print(ctx.terminal.pretty_json(rendered), file=ctx.stdout)
     return 0
 {{if .SQLite}}
 
-def run_db_init(ctx):
+def run_db_init(ctx: CommandContext) -> int:
     database_path = initialize_database(str(ctx.config.get("sqlite.path", "data/{{.PackageName}}.db")))
     if ctx.logger is not None:
         ctx.logger.info("sqlite initialized", extra={"path": str(database_path)})
-    print(ctx.terminal.message("success", "SQLite", f"Database ready at {database_path}"))
+    print(ctx.terminal.message("success", "SQLite", f"Database ready at {database_path}"), file=ctx.stdout)
     return 0
 {{end}}
 

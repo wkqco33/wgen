@@ -61,7 +61,7 @@ func TestGeneratePython_CoreFilesAndDependencies(t *testing.T) {
 	}{
 		{
 			template:   "cli",
-			wantDeps:   []string{`"wpycli"`, `"wpyconf"`, `"wpylog"`, `"ruff"`, `"pytest"`},
+			wantDeps:   []string{`"wpycli>=0.3.4"`, `"wpyconf"`, `"wpylog"`, `"ruff"`, `"pytest"`},
 			rejectDeps: []string{`"PySide6"`, `"fastapi"`},
 			wantFiles:  []string{"src/demo_app/main.py"},
 			reject:     []string{"src/demo_app/settings.py", "src/demo_app/logging.py"},
@@ -129,6 +129,15 @@ func TestGeneratePython_CoreFilesAndDependencies(t *testing.T) {
 			}
 			if !strings.Contains(pyproject, "[tool.ruff]") || !strings.Contains(pyproject, "[dependency-groups]") {
 				t.Errorf("pyproject.toml missing ruff or dependency-groups section:\n%s", pyproject)
+			}
+
+			if tc.template == "cli" {
+				mainPy := readGeneratedFile(t, root, "src/demo_app/main.py")
+				for _, want := range []string{"CommandContext", "file=ctx.stdout"} {
+					if !strings.Contains(mainPy, want) {
+						t.Errorf("main.py missing %q for wpycli 0.3.x stream injection:\n%s", want, mainPy)
+					}
+				}
 			}
 
 			config := readGeneratedFile(t, root, "config.toml")

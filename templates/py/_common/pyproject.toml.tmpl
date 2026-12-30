@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "wpyconf",
     "wpylog",{{if eq .Template "cli"}}
-    "wpycli",{{else if eq .Template "gui"}}
+    "wpycli>=0.3.4",{{else if eq .Template "gui"}}
     "PySide6",{{else if eq .Template "server"}}
     "fastapi",
     "uvicorn",{{end}}{{if .GRPC}}

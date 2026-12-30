@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- PyPI `wpycli` 0.3.4 기준으로 Python `cli` 템플릿을 갱신했다.
+  `wpycli>=0.3.4` 하한을 추가하고, 핸들러에 `CommandContext` 타입과
+  `ctx.stdout` 출력 스트림을 사용한다.
+
 ## [0.2.1] - 2026-12-30
 
 ### Changed
